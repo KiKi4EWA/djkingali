@@ -87,6 +87,44 @@
     .share:active { transform:scale(.97); }
     .share svg { width:.85rem; height:.85rem; }
     .share.done { color:var(--accent); border-style:solid; border-color:var(--accent); }
+    /* share sheet */
+    .sheet { margin:auto; width:min(440px, calc(100% - 1.6rem)); padding:0; border:1px solid rgba(85,102,255,.3); border-radius:20px;
+      background:rgba(9,9,24,.92); color:var(--text); backdrop-filter:blur(24px) saturate(1.4); -webkit-backdrop-filter:blur(24px) saturate(1.4);
+      box-shadow:0 30px 80px rgba(0,0,0,.7); }
+    .sheet::backdrop { background:rgba(3,3,10,.6); backdrop-filter:blur(4px); }
+    .sheet[open] { animation:sheetIn .45s var(--ease); }
+    @keyframes sheetIn { from { opacity:0; transform:translateY(24px) scale(.98); } }
+    .sh-in { position:relative; padding:1.4rem; }
+    .sh-x { position:absolute; top:1rem; right:1rem; width:2rem; height:2rem; border-radius:50%; display:grid; place-items:center; color:var(--dim); }
+    .sh-x:hover { color:#fff; background:rgba(255,255,255,.06); }
+    .sh-x:focus:not(:focus-visible) { outline:none; }
+    .sh-x svg { width:.8rem; height:.8rem; }
+    .sh-label { font-size:.6rem; letter-spacing:.32em; color:var(--dim); margin-bottom:1.1rem; }
+    .sh-card { display:flex; gap:1rem; align-items:center; padding:.8rem; border-radius:14px; background:rgba(85,102,255,.06); border:1px solid var(--line); }
+    .sh-card img { width:4.6rem; aspect-ratio:3/4; object-fit:cover; border-radius:6px; box-shadow:0 8px 22px rgba(0,0,0,.5); }
+    .sh-date { font-size:1.45rem; line-height:1; color:#eef1ff; }
+    .sh-sub { margin-top:.4rem; font-size:.6rem; letter-spacing:.24em; color:var(--dim); }
+    .sh-sub .num { font-size:.75rem; letter-spacing:.02em; }
+    .sh-by { margin-top:.7rem; font-size:.58rem; letter-spacing:.28em; color:var(--accent); }
+    .sh-link { display:flex; align-items:center; gap:.6rem; margin:1rem 0 1.2rem; padding:.35rem .35rem .35rem 1rem; border-radius:999px; border:1px solid var(--line); }
+    .sh-link span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.85rem; color:rgba(200,212,255,.7); user-select:all; }
+    .sh-link button { flex:none; height:2.3rem; padding:0 1.1rem; border-radius:999px; background:var(--accent); color:var(--bg);
+      font-size:.62rem; letter-spacing:.22em; transition:transform .15s var(--ease); }
+    .sh-link button:active { transform:scale(.96); }
+    .sh-link b { font-weight:400; }
+    .sh-nets { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--line); }
+    .sh-nets a, .sh-nets button { display:flex; justify-content:space-between; align-items:center; padding:1rem .2rem; text-decoration:none; color:var(--text);
+      font-size:.72rem; letter-spacing:.24em; border-bottom:1px solid var(--line); transition:color .2s, padding .3s var(--ease); }
+    .sh-nets > :nth-child(odd) { padding-right:1rem; border-right:1px solid var(--line); }
+    .sh-nets > :nth-child(even) { padding-left:1rem; }
+    .sh-nets a:hover, .sh-nets button:hover { color:#fff; }
+    .sh-nets i { font-style:normal; color:var(--accent); transition:transform .3s var(--ease); }
+    .sh-nets a:hover i { transform:translate(2px,-2px); }
+    .sh-nets [hidden] { display:none; }
+    @media (max-width:640px) {
+      .sheet { margin:auto auto 0; width:100%; max-width:100%; border-radius:22px 22px 0 0; border-bottom:0; padding-bottom:env(safe-area-inset-bottom); }
+      @keyframes sheetIn { from { transform:translateY(100%); } }
+    }
     /* tracklist */
     .tl-wrap { display:grid; grid-template-rows:0fr; transition:grid-template-rows .5s var(--ease); }
     .set.is-open .tl-wrap { grid-template-rows:1fr; }
@@ -181,6 +219,26 @@
       <div class="times num"><span id="cur">0:00</span><span id="tot">0:00</span></div>
     </div>
   </div>
+  <dialog class="sheet" id="sheet" aria-label="Set teilen">
+    <div class="sh-in">
+      <button class="sh-x" id="shClose" aria-label="Schliessen"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+      <p class="sh-label">SHARE</p>
+      <div class="sh-card">
+        <img id="shCover" alt="">
+        <div><div class="sh-date" id="shDate"></div><div class="sh-sub"><span id="shSub"></span><span class="num" id="shLen"></span></div>
+          <div class="sh-by">DJ KINGALI · LIVE</div></div>
+      </div>
+      <div class="sh-link"><span class="num" id="shUrl"></span><button id="shCopy"><b>KOPIEREN</b></button></div>
+      <nav class="sh-nets">
+        <a data-net="whatsapp" target="_blank" rel="noopener">WHATSAPP <i>↗</i></a>
+        <a data-net="telegram" target="_blank" rel="noopener">TELEGRAM <i>↗</i></a>
+        <a data-net="mail">MAIL <i>↗</i></a>
+        <a data-net="facebook" target="_blank" rel="noopener">FACEBOOK <i>↗</i></a>
+        <a data-net="x" target="_blank" rel="noopener">X <i>↗</i></a>
+        <button id="shMore" hidden>MEHR <i>···</i></button>
+      </nav>
+    </div>
+  </dialog>
   <audio id="audio" preload="none"></audio>
 
 <script>
@@ -316,22 +374,46 @@ document.addEventListener('keydown', e => {
   if (e.code === 'ArrowRight') jump(1); if (e.code === 'ArrowLeft') jump(-1);
 });
 $('play').innerHTML = ICON.play;
-// share: native Share-Sheet, sonst Link kopieren (funktioniert auch ohne https)
-document.addEventListener('click', async e => {
+// share modal
+const sheet = $('sheet');
+let shareUrl = '', shareText = '';
+document.addEventListener('click', e => {
   const b = e.target.closest('[data-share]'); if (!b) return;
   e.stopPropagation();
   const s = SETS.find(x => x.num === b.dataset.share);
-  const url = location.href.split('#')[0] + '#set-' + s.num;
-  const data = { title:`DJ KINGALI · Fuchsbau ${s.date}`, text:`DJ KINGALI live im Fuchsbau, ${s.day} ${s.date}`, url };
-  if (navigator.share) { try { await navigator.share(data); return; } catch (err) { if (err.name === 'AbortError') return; } }
-  let ok = false;
-  try { await navigator.clipboard.writeText(url); ok = true; } catch {
-    const ta = Object.assign(document.createElement('textarea'), { value:url }); ta.style.cssText = 'position:fixed;opacity:0';
-    document.body.append(ta); ta.select(); ok = document.execCommand('copy'); ta.remove();
-  }
-  const label = b.querySelector('span'); label.textContent = ok ? 'LINK KOPIERT' : url; b.classList.add('done');
-  setTimeout(() => { label.textContent = 'SHARE'; b.classList.remove('done'); }, 2200);
+  shareUrl = location.href.split('#')[0] + '#set-' + s.num;
+  shareText = `DJ KINGALI live im Fuchsbau, ${s.day} ${s.date}`;
+  $('shCover').src = s.cover || 'img/kingali_fuchsbau.webp';
+  $('shDate').textContent = `${s.day} ${s.date}`;
+  $('shSub').textContent = `NR ${s.num} · FUCHSBAU · ` ;
+  $('shLen').textContent = len(s.sides.reduce((a,b)=>a+b.dur,0));
+  $('shUrl').textContent = shareUrl.replace(/^https?:\/\//, '');
+  const u = encodeURIComponent(shareUrl), tx = encodeURIComponent(shareText);
+  const links = {
+    whatsapp:`https://wa.me/?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`,
+    telegram:`https://t.me/share/url?url=${u}&text=${tx}`,
+    mail:`mailto:?subject=${encodeURIComponent('DJ KINGALI · Fuchsbau ' + s.date)}&body=${encodeURIComponent(shareText + '\n' + shareUrl)}`,
+    facebook:`https://www.facebook.com/sharer/sharer.php?u=${u}`,
+    x:`https://x.com/intent/post?text=${tx}&url=${u}`
+  };
+  sheet.querySelectorAll('[data-net]').forEach(a => a.href = links[a.dataset.net]);
+  $('shMore').hidden = !navigator.share;
+  $('shCopy').querySelector('b').textContent = 'KOPIEREN';
+  sheet.showModal();
 }, true);
+async function copyUrl() {
+  let ok = false;
+  try { await navigator.clipboard.writeText(shareUrl); ok = true; } catch {
+    const ta = Object.assign(document.createElement('textarea'), { value:shareUrl }); ta.style.cssText = 'position:fixed;opacity:0';
+    sheet.append(ta); ta.select(); ok = document.execCommand('copy'); ta.remove();
+  }
+  $('shCopy').querySelector('b').textContent = ok ? 'KOPIERT' : 'MARKIEREN';
+  if (!ok) getSelection().selectAllChildren($('shUrl'));
+}
+$('shCopy').onclick = copyUrl;
+$('shMore').onclick = () => navigator.share({ title:'DJ KINGALI · Fuchsbau', text:shareText, url:shareUrl }).catch(() => {});
+$('shClose').onclick = () => sheet.close();
+sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
 </script>
 </body>
 </html>
