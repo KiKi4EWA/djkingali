@@ -10,6 +10,8 @@ AUDIO_BASE = os.environ.get("AUDIO_BASE", "https://pub-1809abae7250423bbaf1eb6f8
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Nur diese Abende auf der Seite zeigen (Nummern). Leer = alle.
 PUBLISH = {"09"}
+# Cover pro Abend (Flyer), als WebP in img/
+COVERS = {"09": "img/cover_09.webp"}
 DAYS = ["MON","TUE","WED","THU","FRI","SAT","SUN"]
 
 def dur(p):
@@ -43,11 +45,13 @@ def secs(t):
 data=[]
 for num in sorted(sets,reverse=True):
     s=sets[num]; d=datetime.date.fromisoformat(s["date"])
-    data.append({"num":num,"day":DAYS[d.weekday()],"date":d.strftime("%d.%m.%y"),
+    data.append({"cover":COVERS.get(num),"num":num,"day":DAYS[d.weekday()],"date":d.strftime("%d.%m.%y"),
       "sides":[{"side":"AB"[i] if len(s["parts"])>1 else "A","src":AUDIO_BASE+p["file"].replace(" ","%20").replace("(","%28").replace(")","%29"),
         "dur":round(p["dur"]),"tracks":[[secs(t),n] for t,n in p["tracks"]]} for i,p in enumerate(s["parts"])]})
 tpl=open(os.path.join(ROOT,"tools","mixtapes.template.html"),encoding="utf-8").read()
 js=json.dumps(data,ensure_ascii=False).replace("</","<\\/")
-out=tpl.replace("{{NIGHTS}}",f"{len(sets)} NIGHT"+("S" if len(sets)!=1 else "")).replace("{{DATA}}",js).replace("{{COUNT}}",str(len(sets)))
+covers=[x["cover"] for x in data if x["cover"]]
+hero=(covers[0].replace(".webp","_band.webp") if covers else "img/kingali_fuchsbau.webp")
+out=tpl.replace("{{HERO}}",hero).replace("{{HEROCLASS}}","is-blur" if covers else "").replace("{{NIGHTS}}",f"{len(sets)} NIGHT"+("S" if len(sets)!=1 else "")).replace("{{DATA}}",js).replace("{{COUNT}}",str(len(sets)))
 open(os.path.join(ROOT,"mixtapes.html"),"w",encoding="utf-8").write(out)
 print(f"mixtapes.html: {len(sets)} Abende, {sum(len(s['parts']) for s in sets.values())} Dateien")

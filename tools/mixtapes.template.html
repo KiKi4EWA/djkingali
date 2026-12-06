@@ -40,6 +40,7 @@
     .hero { position:relative; height:min(64svh,620px); overflow:hidden; }
     @media (max-width:640px) { .hero { height:56svh; } .hero img { object-position:30% 12%; } }
     .hero img { width:100%; height:100%; object-fit:cover; object-position:50% 18%; filter:saturate(1.1) brightness(.85); }
+    .hero.is-blur img { object-position:50% 50%; filter:saturate(1.15) brightness(.78); }
     .hero::after { content:""; position:absolute; inset:0;
       background:linear-gradient(to top, var(--bg) 2%, rgba(6,6,15,.55) 38%, rgba(6,6,15,.1) 70%, rgba(6,6,15,.45)); }
     .hero h1 { position:absolute; z-index:2; left:clamp(1rem,4vw,2.5rem); bottom:clamp(1.2rem,4vw,2.4rem);
@@ -56,6 +57,11 @@
     .set:last-child { border-bottom:1px solid var(--line); }
     .set-row { display:grid; grid-template-columns:clamp(3.2rem,9vw,6rem) 1fr auto; align-items:center; gap:clamp(.8rem,2.5vw,2rem);
       padding:clamp(1.1rem,2.6vw,1.6rem) 0; }
+    .cover { width:clamp(5.2rem,13vw,8.5rem); aspect-ratio:3/4; border-radius:6px; overflow:hidden; position:relative;
+      box-shadow:0 14px 36px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06); transition:box-shadow .4s var(--ease), transform .4s var(--ease); }
+    .cover img { width:100%; height:100%; object-fit:cover; display:block; }
+    .set.is-active .cover { box-shadow:0 18px 50px rgba(0,0,0,.6), 0 0 34px rgba(255,120,60,.28), 0 0 0 1px rgba(255,255,255,.1); }
+    .set-row.has-cover { grid-template-columns:auto 1fr auto; }
     .set-no { font-size:clamp(2.2rem,6.5vw,4.4rem); line-height:.8; color:transparent; -webkit-text-stroke:1px rgba(85,102,255,.55);
       transition:color .4s var(--ease), -webkit-text-stroke-color .4s; }
     .set.is-active .set-no { color:var(--accent); -webkit-text-stroke-color:var(--accent); text-shadow:0 0 28px rgba(85,102,255,.55); }
@@ -95,10 +101,12 @@
     /* ── deck ──────────────────────────── */
     .deck { position:fixed; z-index:10; left:50%; bottom:calc(.8rem + env(safe-area-inset-bottom)); width:min(980px, calc(100% - 1.6rem));
       transform:translate(-50%, 140%); transition:transform .6s var(--ease);
-      display:grid; grid-template-columns:auto 1fr; gap:1.1rem; align-items:center; padding:.9rem 1.2rem .9rem .9rem;
+      display:grid; grid-template-columns:auto auto 1fr; gap:1.1rem; align-items:center; padding:.9rem 1.2rem .9rem .9rem;
       border:1px solid rgba(85,102,255,.28); border-radius:18px;
       background:rgba(8,8,22,.78); backdrop-filter:blur(22px) saturate(1.4); -webkit-backdrop-filter:blur(22px) saturate(1.4);
       box-shadow:0 18px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.02) inset; }
+    .deck-art { width:3.1rem; height:3.1rem; border-radius:8px; object-fit:cover; object-position:50% 50%; background:#11112a; }
+    .deck-art:not([src]) { visibility:hidden; width:0; }
     .deck.is-on { transform:translate(-50%,0); }
     .ctrl { display:flex; align-items:center; gap:.3rem; }
     .play { width:3.4rem; height:3.4rem; border-radius:50%; display:grid; place-items:center; background:var(--accent); color:var(--bg);
@@ -127,7 +135,9 @@
     .times { display:flex; justify-content:space-between; font-size:.72rem; color:var(--dim); }
 
     @media (max-width:640px) {
-      .set-row { grid-template-columns:auto 1fr; row-gap:.9rem; }
+      .set-row, .set-row.has-cover { grid-template-columns:auto 1fr; row-gap:.9rem; }
+      .deck { grid-template-columns:auto auto 1fr; }
+      .deck-art { width:2.6rem; height:2.6rem; }
       .sides { grid-column:1 / -1; }
       .tl { padding-left:0; columns:1; }
       .tl-none { padding-left:0; }
@@ -141,8 +151,8 @@
 <body>
   <a class="back" href="index.html">← DJKINGALI</a>
 
-  <header class="hero">
-    <img src="img/kingali_fuchsbau.webp" alt="">
+  <header class="hero {{HEROCLASS}}">
+    <img src="{{HERO}}" alt="">
     <h1>MIXTAPES<span>DJ KINGALI · FUCHSBAU BERLIN</span></h1>
   </header>
 
@@ -157,6 +167,7 @@
       <button class="play" id="play" aria-label="Play/Pause"></button>
       <button class="skip" id="next" aria-label="Nächster Track"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg></button>
     </div>
+    <img class="deck-art" id="deckArt" alt="">
     <div class="info">
       <div class="info-top"><span class="info-set" id="infoSet"></span><span class="info-track" id="infoTrack"></span></div>
       <div class="timeline" id="tl"><div class="rail"></div><div id="ticks"></div><div class="fill" id="fill"></div><div class="knob" id="knob"></div><div class="hover-tip" id="tip"></div></div>
@@ -183,10 +194,10 @@ let cur = null; // {set, side}
 // render list
 $('sets').innerHTML = SETS.map((s, si) => `
   <section class="set" id="set-${s.num}" data-i="${si}">
-    <div class="set-row">
-      <div class="set-no">${s.num}</div>
+    <div class="set-row${s.cover ? ' has-cover' : ''}">
+      ${s.cover ? `<div class="cover"><img src="${s.cover}" alt="Flyer ${s.day} ${s.date}"></div>` : `<div class="set-no">${s.num}</div>`}
       <div><div class="set-date">${s.day} ${s.date}</div>
-        <span class="set-sub">FUCHSBAU · <span class="num">${len(s.sides.reduce((a,b)=>a+b.dur,0))}</span></span></div>
+        <span class="set-sub">NR ${s.num} · FUCHSBAU · <span class="num">${len(s.sides.reduce((a,b)=>a+b.dur,0))}</span></span></div>
       <div class="sides">${s.sides.map((d, di) => `
         <button class="side" data-s="${si}" data-d="${di}" aria-label="Set ${s.num} Side ${d.side} abspielen">
           <span class="side-ic">${ICON.play}</span><span class="side-l">SIDE ${d.side}</span><span class="num">${len(d.dur)}</span>
@@ -216,12 +227,13 @@ function load(si, di, at) {
     $('ticks').innerHTML = d.tracks.slice(1).map(t => `<span class="tick" style="left:${t[0]/d.dur*100}%"></span>`).join('');
     $('tot').textContent = fmt(d.dur);
     $('infoSet').textContent = `NR ${s.num} · SIDE ${d.side}`;
+    if (s.cover) $('deckArt').src = s.cover; else $('deckArt').removeAttribute('src');
     document.querySelectorAll('.set').forEach(el => el.classList.toggle('is-active', +el.dataset.i === si));
     document.querySelectorAll('.set').forEach(el => { if (+el.dataset.i === si) el.classList.add('is-open'); });
     deck.classList.add('is-on');
     if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({
       title:`Fuchsbau ${s.date} · Side ${d.side}`, artist:'DJ KINGALI', album:'Mixtapes Fuchsbau',
-      artwork:[{ src:'img/kingali_fuchsbau.webp', sizes:'1024x1024', type:'image/webp' }] });
+      artwork:[{ src: s.cover || 'img/kingali_fuchsbau.webp', type:'image/webp' }] });
   } else if (at != null) audio.currentTime = at;
   audio.play();
 }
