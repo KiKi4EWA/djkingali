@@ -329,6 +329,21 @@
       opacity: 0.13;
     }
 
+    .mixtape-link {
+      display: block;
+      border: 1px solid var(--k-accent);
+      border-radius: 4px;
+      padding: 1.6rem 1.5rem;
+      text-align: center;
+      font-size: clamp(0.8rem, 2.4vw, 1.1rem);
+      letter-spacing: 0.28em;
+      color: var(--k-accent);
+      text-decoration: none;
+      background: rgba(85,102,255,0.06);
+      transition: background 0.2s;
+    }
+    .mixtape-link:hover { background: rgba(85,102,255,0.14); }
+
     .section--k .audio-placeholder { border-color: var(--k-accent); }
     .section--a .audio-placeholder { border-color: var(--a-accent); }
 
@@ -409,7 +424,7 @@
 
       <div class="audio-block">
         <p class="block-label">SET / MIXTAPE</p>
-        <div class="audio-placeholder">AUDIO FOLGT</div>
+        <a class="mixtape-link" href="mixtapes.html">MIXTAPES FUCHSBAU →</a>
       </div>
 
       <a href="#" class="back-top">↑ TOP</a>

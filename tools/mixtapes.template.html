@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>DJ KINGALI · Mixtapes Fuchsbau</title>
+  <meta name="description" content="DJ KINGALI · Mixtapes aus dem Fuchsbau · Berlin">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DJKINGALI">
+  <meta name="theme-color" content="#06060f">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="img/hero_kingali.webp">
+  <meta property="og:title" content="DJ KINGALI · Mixtapes Fuchsbau">
+  <meta property="og:description" content="Sets aus dem Fuchsbau, Berlin">
+  <meta property="og:image" content="https://dj.danielmatysiak.de/img/kingali_fuchsbau.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    @font-face { font-family:"AHDN"; src:url("ahdn.ttf") format("truetype"); font-display:swap; }
+    *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+    :root {
+      --bg:#06060f; --accent:#5566ff; --line:#1a1a44; --text:#c8d4ff;
+      --dim:rgba(200,212,255,.42); --faint:rgba(200,212,255,.16);
+      --ease:cubic-bezier(.22,1,.36,1);
+    }
+    html { scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+    body { background:var(--bg); color:var(--text); font-family:"AHDN",sans-serif; overflow-x:hidden;
+      padding-bottom:calc(9rem + env(safe-area-inset-bottom)); }
+    button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    .num { font-family:"Barlow",sans-serif; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
+
+    /* ── top ───────────────────────────── */
+    .back { position:absolute; z-index:3; top:calc(env(safe-area-inset-top) + 1rem); left:clamp(1rem,4vw,2.5rem);
+      color:var(--text); text-decoration:none; font-size:.62rem; letter-spacing:.28em; opacity:.6; transition:opacity .2s; }
+    .back:hover { opacity:1; }
+
+    .hero { position:relative; height:min(64svh,620px); overflow:hidden; }
+    @media (max-width:640px) { .hero { height:56svh; } .hero img { object-position:30% 12%; } }
+    .hero img { width:100%; height:100%; object-fit:cover; object-position:50% 18%; filter:saturate(1.1) brightness(.85); }
+    .hero::after { content:""; position:absolute; inset:0;
+      background:linear-gradient(to top, var(--bg) 2%, rgba(6,6,15,.55) 38%, rgba(6,6,15,.1) 70%, rgba(6,6,15,.45)); }
+    .hero h1 { position:absolute; z-index:2; left:clamp(1rem,4vw,2.5rem); bottom:clamp(1.2rem,4vw,2.4rem);
+      font-weight:400; font-size:clamp(3.4rem,11vw,9.5rem); line-height:.86; letter-spacing:.03em;
+      color:rgba(195,175,255,.66); mix-blend-mode:screen; }
+    .hero h1 span { display:block; font-size:.2em; letter-spacing:.32em; margin-top:.9em; color:var(--text); opacity:.7; mix-blend-mode:normal; }
+
+    main { max-width:980px; margin:0 auto; padding:0 clamp(1rem,4vw,2.5rem); }
+    .meta { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; padding:1.6rem 0 2.2rem;
+      font-size:clamp(.6rem,1.6vw,.72rem); letter-spacing:.28em; color:var(--dim); }
+
+    /* ── set list ──────────────────────── */
+    .set { border-top:1px solid var(--line); }
+    .set:last-child { border-bottom:1px solid var(--line); }
+    .set-row { display:grid; grid-template-columns:clamp(3.2rem,9vw,6rem) 1fr auto; align-items:center; gap:clamp(.8rem,2.5vw,2rem);
+      padding:clamp(1.1rem,2.6vw,1.6rem) 0; }
+    .set-no { font-size:clamp(2.2rem,6.5vw,4.4rem); line-height:.8; color:transparent; -webkit-text-stroke:1px rgba(85,102,255,.55);
+      transition:color .4s var(--ease), -webkit-text-stroke-color .4s; }
+    .set.is-active .set-no { color:var(--accent); -webkit-text-stroke-color:var(--accent); text-shadow:0 0 28px rgba(85,102,255,.55); }
+    .set-date { font-size:clamp(1.15rem,3.4vw,1.9rem); line-height:1; letter-spacing:.03em; color:#e4e9ff; }
+    .set-sub { display:block; margin-top:.45rem; font-size:clamp(.58rem,1.5vw,.68rem); letter-spacing:.26em; color:var(--dim); }
+    .sides { display:flex; gap:.5rem; }
+    .side { display:inline-flex; align-items:center; gap:.6rem; height:2.6rem; padding:0 .95rem 0 .4rem; border-radius:999px;
+      border:1px solid var(--line); background:rgba(85,102,255,.04);
+      transition:border-color .25s, background .25s, transform .15s var(--ease); }
+    .side:hover { border-color:rgba(85,102,255,.6); background:rgba(85,102,255,.1); }
+    .side:active { transform:scale(.97); }
+    .side-ic { width:1.8rem; height:1.8rem; border-radius:50%; display:grid; place-items:center; background:rgba(85,102,255,.16); color:var(--accent); }
+    .side-ic svg { width:.7rem; height:.7rem; }
+    .side-l { font-size:.68rem; letter-spacing:.22em; }
+    .side .num { font-size:.82rem; color:var(--dim); }
+    .side.is-playing { border-color:var(--accent); background:rgba(85,102,255,.14); }
+    .side.is-playing .side-ic { background:var(--accent); color:var(--bg); }
+
+    /* tracklist */
+    .tl-wrap { display:grid; grid-template-rows:0fr; transition:grid-template-rows .5s var(--ease); }
+    .set.is-open .tl-wrap { grid-template-rows:1fr; }
+    .tl-inner { overflow:hidden; }
+    .tl { list-style:none; columns:2 22rem; column-gap:2.5rem; padding:0 0 1.8rem clamp(4rem,11.5vw,8rem);
+      font-family:"Barlow",sans-serif; font-size:.92rem; line-height:1.45; }
+    .tl li { break-inside:avoid; }
+    .tl button { display:flex; gap:.9rem; width:100%; text-align:left; padding:.32rem 0; color:rgba(200,212,255,.55); transition:color .2s; }
+    .tl button:hover { color:#e4e9ff; }
+    .tl .t { flex:0 0 3.6rem; color:rgba(85,102,255,.75); font-variant-numeric:tabular-nums; }
+    .tl li.now button { color:#fff; }
+    .tl li.now .t { color:var(--accent); }
+    .tl li.now button::after { content:""; flex:0 0 6px; height:6px; margin-top:.5rem; border-radius:50%; background:var(--accent);
+      box-shadow:0 0 10px var(--accent); animation:pulse 1.6s ease-in-out infinite; }
+    .tl-side { column-span:all; font-family:"AHDN"; font-size:.6rem; letter-spacing:.28em; color:var(--dim); padding:.6rem 0 .4rem; }
+    .tl-none { padding:0 0 1.6rem clamp(4rem,11.5vw,8rem); font-family:"Barlow"; font-size:.9rem; color:var(--dim); }
+    @keyframes pulse { 50% { opacity:.35; } }
+
+    /* ── deck ──────────────────────────── */
+    .deck { position:fixed; z-index:10; left:50%; bottom:calc(.8rem + env(safe-area-inset-bottom)); width:min(980px, calc(100% - 1.6rem));
+      transform:translate(-50%, 140%); transition:transform .6s var(--ease);
+      display:grid; grid-template-columns:auto 1fr; gap:1.1rem; align-items:center; padding:.9rem 1.2rem .9rem .9rem;
+      border:1px solid rgba(85,102,255,.28); border-radius:18px;
+      background:rgba(8,8,22,.78); backdrop-filter:blur(22px) saturate(1.4); -webkit-backdrop-filter:blur(22px) saturate(1.4);
+      box-shadow:0 18px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.02) inset; }
+    .deck.is-on { transform:translate(-50%,0); }
+    .ctrl { display:flex; align-items:center; gap:.3rem; }
+    .play { width:3.4rem; height:3.4rem; border-radius:50%; display:grid; place-items:center; background:var(--accent); color:var(--bg);
+      box-shadow:0 0 26px rgba(85,102,255,.55); transition:transform .15s var(--ease), box-shadow .3s; }
+    .play:active { transform:scale(.94); }
+    .play svg { width:1.05rem; height:1.05rem; }
+    .skip { width:2.2rem; height:2.2rem; border-radius:50%; display:grid; place-items:center; color:var(--dim); transition:color .2s, background .2s; }
+    .skip:hover { color:#fff; background:rgba(255,255,255,.05); }
+    .skip svg { width:.95rem; height:.95rem; }
+    .info { min-width:0; }
+    .info-top { display:flex; align-items:baseline; gap:.8rem; min-width:0; }
+    .info-set { flex:none; font-size:.6rem; letter-spacing:.26em; color:var(--accent); }
+    .info-track { min-width:0; font-family:"Barlow",sans-serif; font-weight:500; font-size:.95rem; color:#eef1ff;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .timeline { position:relative; height:22px; margin-top:.35rem; cursor:pointer; touch-action:none; }
+    .rail { position:absolute; left:0; right:0; top:10px; height:2px; background:var(--faint); border-radius:2px; }
+    .fill { position:absolute; left:0; top:10px; height:2px; background:var(--accent); border-radius:2px; box-shadow:0 0 10px rgba(85,102,255,.7); }
+    .tick { position:absolute; top:7px; width:1px; height:8px; background:rgba(200,212,255,.28); }
+    .knob { position:absolute; top:5px; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:#fff;
+      box-shadow:0 0 0 4px rgba(85,102,255,.25); transform:scale(0); transition:transform .2s var(--ease); }
+    .timeline:hover .knob, .timeline.drag .knob { transform:scale(1); }
+    .hover-tip { position:absolute; bottom:24px; transform:translateX(-50%); padding:.3rem .55rem; border-radius:6px; white-space:nowrap;
+      background:#11112a; border:1px solid var(--line); font-family:"Barlow"; font-size:.75rem; color:#e4e9ff; pointer-events:none;
+      opacity:0; transition:opacity .15s; max-width:60vw; overflow:hidden; text-overflow:ellipsis; }
+    .timeline:hover .hover-tip { opacity:1; }
+    .times { display:flex; justify-content:space-between; font-size:.72rem; color:var(--dim); }
+
+    @media (max-width:640px) {
+      .set-row { grid-template-columns:auto 1fr; row-gap:.9rem; }
+      .sides { grid-column:1 / -1; }
+      .tl { padding-left:0; columns:1; }
+      .tl-none { padding-left:0; }
+      .deck { gap:.8rem; padding:.75rem .9rem .75rem .75rem; border-radius:16px; }
+      .skip { display:none; }
+      .play { width:3rem; height:3rem; }
+    }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; animation:none !important; } }
+  </style>
+</head>
+<body>
+  <a class="back" href="index.html">← DJKINGALI</a>
+
+  <header class="hero">
+    <img src="img/kingali_fuchsbau.webp" alt="">
+    <h1>MIXTAPES<span>DJ KINGALI · FUCHSBAU BERLIN</span></h1>
+  </header>
+
+  <main>
+    <div class="meta"><span>{{COUNT}} NIGHTS · RECORDED LIVE</span><span>HOUSE · MINIMAL · DUB TECHNO</span></div>
+    <div id="sets"></div>
+  </main>
+
+  <div class="deck" id="deck" aria-label="Player">
+    <div class="ctrl">
+      <button class="skip" id="prev" aria-label="Vorheriger Track"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg></button>
+      <button class="play" id="play" aria-label="Play/Pause"></button>
+      <button class="skip" id="next" aria-label="Nächster Track"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg></button>
+    </div>
+    <div class="info">
+      <div class="info-top"><span class="info-set" id="infoSet"></span><span class="info-track" id="infoTrack"></span></div>
+      <div class="timeline" id="tl"><div class="rail"></div><div id="ticks"></div><div class="fill" id="fill"></div><div class="knob" id="knob"></div><div class="hover-tip" id="tip"></div></div>
+      <div class="times num"><span id="cur">0:00</span><span id="tot">0:00</span></div>
+    </div>
+  </div>
+  <audio id="audio" preload="none"></audio>
+
+<script>
+const SETS = {{DATA}};
+const $ = id => document.getElementById(id);
+const audio = $('audio'), deck = $('deck');
+const ICON = {
+  play:'<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9.5-5.5z"/></svg>',
+  pause:'<svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 2h3v12h-3zM9.5 2h3v12h-3z"/></svg>'
+};
+const fmt = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+  return h ? `${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}` : `${m}:${String(x).padStart(2,'0')}`; };
+const len = s => s >= 3600 ? `${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,'0')} h` : `${Math.round(s/60)} min`;
+const esc = t => t.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let cur = null; // {set, side}
+
+// render list
+$('sets').innerHTML = SETS.map((s, si) => `
+  <section class="set" id="set-${s.num}" data-i="${si}">
+    <div class="set-row">
+      <div class="set-no">${s.num}</div>
+      <div><div class="set-date">${s.day} ${s.date}</div>
+        <span class="set-sub">FUCHSBAU · <span class="num">${len(s.sides.reduce((a,b)=>a+b.dur,0))}</span></span></div>
+      <div class="sides">${s.sides.map((d, di) => `
+        <button class="side" data-s="${si}" data-d="${di}" aria-label="Set ${s.num} Side ${d.side} abspielen">
+          <span class="side-ic">${ICON.play}</span><span class="side-l">SIDE ${d.side}</span><span class="num">${len(d.dur)}</span>
+        </button>`).join('')}</div>
+    </div>
+    <div class="tl-wrap"><div class="tl-inner">${
+      s.sides.some(d => d.tracks.length)
+        ? `<ol class="tl">${s.sides.map((d, di) => d.tracks.length ? (s.sides.length > 1 ? `<li class="tl-side">SIDE ${d.side}</li>` : '') +
+            d.tracks.map((t, ti) => `<li data-d="${di}" data-t="${ti}"><button data-s="${si}" data-d="${di}" data-at="${t[0]}"><span class="t">${fmt(t[0])}</span><span>${esc(t[1])}</span></button></li>`).join('') : '').join('')}</ol>`
+        : `<p class="tl-none">Für diese Nacht gibt es keine Tracklist.</p>`
+    }</div></div>
+  </section>`).join('');
+
+function trackIndex(side, t) {
+  let i = -1; side.tracks.forEach((x, k) => { if (x[0] <= t + .5) i = k; }); return i;
+}
+const key = side => 'kingali-pos:' + side.src;
+
+function load(si, di, at) {
+  const s = SETS[si], d = s.sides[di];
+  if (!cur || cur.s !== si || cur.d !== di) {
+    if (cur) localStorage.setItem(key(SETS[cur.s].sides[cur.d]), audio.currentTime);
+    cur = { s:si, d:di };
+    audio.src = d.src;
+    const saved = +localStorage.getItem(key(d)) || 0;
+    audio.currentTime = at ?? (saved > 5 && saved < d.dur - 10 ? saved : 0);
+    $('ticks').innerHTML = d.tracks.slice(1).map(t => `<span class="tick" style="left:${t[0]/d.dur*100}%"></span>`).join('');
+    $('tot').textContent = fmt(d.dur);
+    $('infoSet').textContent = `NR ${s.num} · SIDE ${d.side}`;
+    document.querySelectorAll('.set').forEach(el => el.classList.toggle('is-active', +el.dataset.i === si));
+    document.querySelectorAll('.set').forEach(el => { if (+el.dataset.i === si) el.classList.add('is-open'); });
+    deck.classList.add('is-on');
+    if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({
+      title:`Fuchsbau ${s.date} · Side ${d.side}`, artist:'DJ KINGALI', album:'Mixtapes Fuchsbau',
+      artwork:[{ src:'img/kingali_fuchsbau.webp', sizes:'1024x1024', type:'image/webp' }] });
+  } else if (at != null) audio.currentTime = at;
+  audio.play();
+}
+
+function toggle(si, di) {
+  if (cur && cur.s === si && cur.d === di) audio.paused ? audio.play() : audio.pause();
+  else load(si, di);
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-s]'); if (!b) return;
+  const si = +b.dataset.s, di = +b.dataset.d;
+  if (b.dataset.at != null) load(si, di, +b.dataset.at); else toggle(si, di);
+});
+$('play').onclick = () => cur && (audio.paused ? audio.play() : audio.pause());
+
+function jump(dir) {
+  if (!cur) return; const d = SETS[cur.s].sides[cur.d]; if (!d.tracks.length) { audio.currentTime += dir * 30; return; }
+  let i = trackIndex(d, audio.currentTime);
+  if (dir < 0 && i >= 0 && audio.currentTime - d.tracks[i][0] > 4) audio.currentTime = d.tracks[i][0];
+  else { i = Math.min(Math.max(i + dir, 0), d.tracks.length - 1); audio.currentTime = d.tracks[i][0]; }
+}
+$('prev').onclick = () => jump(-1); $('next').onclick = () => jump(1);
+if ('mediaSession' in navigator) {
+  navigator.mediaSession.setActionHandler('previoustrack', () => jump(-1));
+  navigator.mediaSession.setActionHandler('nexttrack', () => jump(1));
+}
+
+let lastTi = null;
+function paint() {
+  const playing = !audio.paused;
+  $('play').innerHTML = playing ? ICON.pause : ICON.play;
+  document.querySelectorAll('.side').forEach(b => {
+    const on = cur && +b.dataset.s === cur.s && +b.dataset.d === cur.d && playing;
+    b.classList.toggle('is-playing', on); b.querySelector('.side-ic').innerHTML = on ? ICON.pause : ICON.play;
+  });
+}
+audio.addEventListener('play', paint); audio.addEventListener('pause', () => { paint(); cur && localStorage.setItem(key(SETS[cur.s].sides[cur.d]), audio.currentTime); });
+audio.addEventListener('timeupdate', () => {
+  if (!cur || dragging) return;
+  const d = SETS[cur.s].sides[cur.d], t = audio.currentTime;
+  setPos(t / d.dur); $('cur').textContent = fmt(t);
+  const ti = trackIndex(d, t);
+  if (ti !== lastTi) {
+    lastTi = ti;
+    $('infoTrack').textContent = ti >= 0 ? d.tracks[ti][1] : 'Fuchsbau · live';
+    document.querySelectorAll('.tl li.now').forEach(li => li.classList.remove('now'));
+    const li = document.querySelector(`#set-${SETS[cur.s].num} li[data-d="${cur.d}"][data-t="${ti}"]`); li && li.classList.add('now');
+  }
+  if (Math.floor(t) % 10 === 0) localStorage.setItem(key(d), t);
+});
+audio.addEventListener('ended', () => { const s = SETS[cur.s]; localStorage.removeItem(key(s.sides[cur.d])); if (cur.d + 1 < s.sides.length) load(cur.s, cur.d + 1, 0); });
+
+// timeline scrub
+const tl = $('tl'); let dragging = false;
+function setPos(p) { p = Math.min(Math.max(p, 0), 1); $('fill').style.width = p * 100 + '%'; $('knob').style.left = p * 100 + '%'; }
+const ratio = e => { const r = tl.getBoundingClientRect(); return Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1); };
+tl.addEventListener('pointerdown', e => { if (!cur) return; dragging = true; tl.classList.add('drag'); tl.setPointerCapture(e.pointerId); setPos(ratio(e)); });
+tl.addEventListener('pointermove', e => {
+  if (!cur) return; const d = SETS[cur.s].sides[cur.d], p = ratio(e), t = p * d.dur, ti = trackIndex(d, t);
+  const tip = $('tip'); tip.textContent = fmt(t) + (ti >= 0 ? '  ' + d.tracks[ti][1] : ''); tip.style.left = Math.min(Math.max(p*100, 8), 92) + '%';
+  if (dragging) { setPos(p); $('cur').textContent = fmt(t); }
+});
+tl.addEventListener('pointerup', e => { if (!dragging) return; dragging = false; tl.classList.remove('drag'); audio.currentTime = ratio(e) * SETS[cur.s].sides[cur.d].dur; });
+
+document.addEventListener('keydown', e => {
+  if (!cur || e.target.closest('input,textarea')) return;
+  if (e.code === 'Space') { e.preventDefault(); audio.paused ? audio.play() : audio.pause(); }
+  if (e.code === 'ArrowRight') jump(1); if (e.code === 'ArrowLeft') jump(-1);
+});
+$('play').innerHTML = ICON.play;
+</script>
+</body>
+</html>

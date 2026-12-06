@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>DJ KINGALI · Mixtapes Fuchsbau</title>
+  <meta name="description" content="DJ KINGALI · Mixtapes aus dem Fuchsbau · Berlin">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DJKINGALI">
+  <meta name="theme-color" content="#06060f">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="img/hero_kingali.webp">
+  <meta property="og:title" content="DJ KINGALI · Mixtapes Fuchsbau">
+  <meta property="og:description" content="Sets aus dem Fuchsbau, Berlin">
+  <meta property="og:image" content="https://dj.danielmatysiak.de/img/kingali_fuchsbau.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    @font-face { font-family:"AHDN"; src:url("ahdn.ttf") format("truetype"); font-display:swap; }
+    *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+    :root {
+      --bg:#06060f; --accent:#5566ff; --line:#1a1a44; --text:#c8d4ff;
+      --dim:rgba(200,212,255,.42); --faint:rgba(200,212,255,.16);
+      --ease:cubic-bezier(.22,1,.36,1);
+    }
+    html { scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+    body { background:var(--bg); color:var(--text); font-family:"AHDN",sans-serif; overflow-x:hidden;
+      padding-bottom:calc(9rem + env(safe-area-inset-bottom)); }
+    button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    .num { font-family:"Barlow",sans-serif; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
+
+    /* ── top ───────────────────────────── */
+    .back { position:absolute; z-index:3; top:calc(env(safe-area-inset-top) + 1rem); left:clamp(1rem,4vw,2.5rem);
+      color:var(--text); text-decoration:none; font-size:.62rem; letter-spacing:.28em; opacity:.6; transition:opacity .2s; }
+    .back:hover { opacity:1; }
+
+    .hero { position:relative; height:min(64svh,620px); overflow:hidden; }
+    @media (max-width:640px) { .hero { height:56svh; } .hero img { object-position:30% 12%; } }
+    .hero img { width:100%; height:100%; object-fit:cover; object-position:50% 18%; filter:saturate(1.1) brightness(.85); }
+    .hero::after { content:""; position:absolute; inset:0;
+      background:linear-gradient(to top, var(--bg) 2%, rgba(6,6,15,.55) 38%, rgba(6,6,15,.1) 70%, rgba(6,6,15,.45)); }
+    .hero h1 { position:absolute; z-index:2; left:clamp(1rem,4vw,2.5rem); bottom:clamp(1.2rem,4vw,2.4rem);
+      font-weight:400; font-size:clamp(3.4rem,11vw,9.5rem); line-height:.86; letter-spacing:.03em;
+      color:rgba(195,175,255,.66); mix-blend-mode:screen; }
+    .hero h1 span { display:block; font-size:.2em; letter-spacing:.32em; margin-top:.9em; color:var(--text); opacity:.7; mix-blend-mode:normal; }
+
+    main { max-width:980px; margin:0 auto; padding:0 clamp(1rem,4vw,2.5rem); }
+    .meta { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; padding:1.6rem 0 2.2rem;
+      font-size:clamp(.6rem,1.6vw,.72rem); letter-spacing:.28em; color:var(--dim); }
+
+    /* ── set list ──────────────────────── */
+    .set { border-top:1px solid var(--line); }
+    .set:last-child { border-bottom:1px solid var(--line); }
+    .set-row { display:grid; grid-template-columns:clamp(3.2rem,9vw,6rem) 1fr auto; align-items:center; gap:clamp(.8rem,2.5vw,2rem);
+      padding:clamp(1.1rem,2.6vw,1.6rem) 0; }
+    .set-no { font-size:clamp(2.2rem,6.5vw,4.4rem); line-height:.8; color:transparent; -webkit-text-stroke:1px rgba(85,102,255,.55);
+      transition:color .4s var(--ease), -webkit-text-stroke-color .4s; }
+    .set.is-active .set-no { color:var(--accent); -webkit-text-stroke-color:var(--accent); text-shadow:0 0 28px rgba(85,102,255,.55); }
+    .set-date { font-size:clamp(1.15rem,3.4vw,1.9rem); line-height:1; letter-spacing:.03em; color:#e4e9ff; }
+    .set-sub { display:block; margin-top:.45rem; font-size:clamp(.58rem,1.5vw,.68rem); letter-spacing:.26em; color:var(--dim); }
+    .sides { display:flex; gap:.5rem; }
+    .side { display:inline-flex; align-items:center; gap:.6rem; height:2.6rem; padding:0 .95rem 0 .4rem; border-radius:999px;
+      border:1px solid var(--line); background:rgba(85,102,255,.04);
+      transition:border-color .25s, background .25s, transform .15s var(--ease); }
+    .side:hover { border-color:rgba(85,102,255,.6); background:rgba(85,102,255,.1); }
+    .side:active { transform:scale(.97); }
+    .side-ic { width:1.8rem; height:1.8rem; border-radius:50%; display:grid; place-items:center; background:rgba(85,102,255,.16); color:var(--accent); }
+    .side-ic svg { width:.7rem; height:.7rem; }
+    .side-l { font-size:.68rem; letter-spacing:.22em; }
+    .side .num { font-size:.82rem; color:var(--dim); }
+    .side.is-playing { border-color:var(--accent); background:rgba(85,102,255,.14); }
+    .side.is-playing .side-ic { background:var(--accent); color:var(--bg); }
+
+    /* tracklist */
+    .tl-wrap { display:grid; grid-template-rows:0fr; transition:grid-template-rows .5s var(--ease); }
+    .set.is-open .tl-wrap { grid-template-rows:1fr; }
+    .tl-inner { overflow:hidden; }
+    .tl { list-style:none; columns:2 22rem; column-gap:2.5rem; padding:0 0 1.8rem clamp(4rem,11.5vw,8rem);
+      font-family:"Barlow",sans-serif; font-size:.92rem; line-height:1.45; }
+    .tl li { break-inside:avoid; }
+    .tl button { display:flex; gap:.9rem; width:100%; text-align:left; padding:.32rem 0; color:rgba(200,212,255,.55); transition:color .2s; }
+    .tl button:hover { color:#e4e9ff; }
+    .tl .t { flex:0 0 3.6rem; color:rgba(85,102,255,.75); font-variant-numeric:tabular-nums; }
+    .tl li.now button { color:#fff; }
+    .tl li.now .t { color:var(--accent); }
+    .tl li.now button::after { content:""; flex:0 0 6px; height:6px; margin-top:.5rem; border-radius:50%; background:var(--accent);
+      box-shadow:0 0 10px var(--accent); animation:pulse 1.6s ease-in-out infinite; }
+    .tl-side { column-span:all; font-family:"AHDN"; font-size:.6rem; letter-spacing:.28em; color:var(--dim); padding:.6rem 0 .4rem; }
+    .tl-none { padding:0 0 1.6rem clamp(4rem,11.5vw,8rem); font-family:"Barlow"; font-size:.9rem; color:var(--dim); }
+    @keyframes pulse { 50% { opacity:.35; } }
+
+    /* ── deck ──────────────────────────── */
+    .deck { position:fixed; z-index:10; left:50%; bottom:calc(.8rem + env(safe-area-inset-bottom)); width:min(980px, calc(100% - 1.6rem));
+      transform:translate(-50%, 140%); transition:transform .6s var(--ease);
+      display:grid; grid-template-columns:auto 1fr; gap:1.1rem; align-items:center; padding:.9rem 1.2rem .9rem .9rem;
+      border:1px solid rgba(85,102,255,.28); border-radius:18px;
+      background:rgba(8,8,22,.78); backdrop-filter:blur(22px) saturate(1.4); -webkit-backdrop-filter:blur(22px) saturate(1.4);
+      box-shadow:0 18px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.02) inset; }
+    .deck.is-on { transform:translate(-50%,0); }
+    .ctrl { display:flex; align-items:center; gap:.3rem; }
+    .play { width:3.4rem; height:3.4rem; border-radius:50%; display:grid; place-items:center; background:var(--accent); color:var(--bg);
+      box-shadow:0 0 26px rgba(85,102,255,.55); transition:transform .15s var(--ease), box-shadow .3s; }
+    .play:active { transform:scale(.94); }
+    .play svg { width:1.05rem; height:1.05rem; }
+    .skip { width:2.2rem; height:2.2rem; border-radius:50%; display:grid; place-items:center; color:var(--dim); transition:color .2s, background .2s; }
+    .skip:hover { color:#fff; background:rgba(255,255,255,.05); }
+    .skip svg { width:.95rem; height:.95rem; }
+    .info { min-width:0; }
+    .info-top { display:flex; align-items:baseline; gap:.8rem; min-width:0; }
+    .info-set { flex:none; font-size:.6rem; letter-spacing:.26em; color:var(--accent); }
+    .info-track { min-width:0; font-family:"Barlow",sans-serif; font-weight:500; font-size:.95rem; color:#eef1ff;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .timeline { position:relative; height:22px; margin-top:.35rem; cursor:pointer; touch-action:none; }
+    .rail { position:absolute; left:0; right:0; top:10px; height:2px; background:var(--faint); border-radius:2px; }
+    .fill { position:absolute; left:0; top:10px; height:2px; background:var(--accent); border-radius:2px; box-shadow:0 0 10px rgba(85,102,255,.7); }
+    .tick { position:absolute; top:7px; width:1px; height:8px; background:rgba(200,212,255,.28); }
+    .knob { position:absolute; top:5px; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:#fff;
+      box-shadow:0 0 0 4px rgba(85,102,255,.25); transform:scale(0); transition:transform .2s var(--ease); }
+    .timeline:hover .knob, .timeline.drag .knob { transform:scale(1); }
+    .hover-tip { position:absolute; bottom:24px; transform:translateX(-50%); padding:.3rem .55rem; border-radius:6px; white-space:nowrap;
+      background:#11112a; border:1px solid var(--line); font-family:"Barlow"; font-size:.75rem; color:#e4e9ff; pointer-events:none;
+      opacity:0; transition:opacity .15s; max-width:60vw; overflow:hidden; text-overflow:ellipsis; }
+    .timeline:hover .hover-tip { opacity:1; }
+    .times { display:flex; justify-content:space-between; font-size:.72rem; color:var(--dim); }
+
+    @media (max-width:640px) {
+      .set-row { grid-template-columns:auto 1fr; row-gap:.9rem; }
+      .sides { grid-column:1 / -1; }
+      .tl { padding-left:0; columns:1; }
+      .tl-none { padding-left:0; }
+      .deck { gap:.8rem; padding:.75rem .9rem .75rem .75rem; border-radius:16px; }
+      .skip { display:none; }
+      .play { width:3rem; height:3rem; }
+    }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; animation:none !important; } }
+  </style>
+</head>
+<body>
+  <a class="back" href="index.html">← DJKINGALI</a>
+
+  <header class="hero">
+    <img src="img/kingali_fuchsbau.webp" alt="">
+    <h1>MIXTAPES<span>DJ KINGALI · FUCHSBAU BERLIN</span></h1>
+  </header>
+
+  <main>
+    <div class="meta"><span>9 NIGHTS · RECORDED LIVE</span><span>HOUSE · MINIMAL · DUB TECHNO</span></div>
+    <div id="sets"></div>
+  </main>
+
+  <div class="deck" id="deck" aria-label="Player">
+    <div class="ctrl">
+      <button class="skip" id="prev" aria-label="Vorheriger Track"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg></button>
+      <button class="play" id="play" aria-label="Play/Pause"></button>
+      <button class="skip" id="next" aria-label="Nächster Track"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg></button>
+    </div>
+    <div class="info">
+      <div class="info-top"><span class="info-set" id="infoSet"></span><span class="info-track" id="infoTrack"></span></div>
+      <div class="timeline" id="tl"><div class="rail"></div><div id="ticks"></div><div class="fill" id="fill"></div><div class="knob" id="knob"></div><div class="hover-tip" id="tip"></div></div>
+      <div class="times num"><span id="cur">0:00</span><span id="tot">0:00</span></div>
+    </div>
+  </div>
+  <audio id="audio" preload="none"></audio>
+
+<script>
+const SETS = [{"num": "09", "day": "FRI", "date": "04.12.26", "sides": [{"side": "A", "src": "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/09a%202026-12-04%20DJ%20KINGALI%20-%20Fuchsbau%20%28Teil%201%29.mp3", "dur": 10800, "tracks": [[0, "Herbert - Close To Me"], [109, "Jona - Smart Catz Vs. Dumb Dogs (Original Mix)"], [244, "Katalyst 5 - 2 Luvrs (Rise Ashen 4:20 remix)"], [338, "Westbam - YNTD"], [509, "6161980_301_Original_Mix"], [817, "Aquarius Heaven - Cant Buy Love (feat. Dani Sicilianos)"], [883, "Christian Burkhardt - Ovaco"], [1073, "Brian Cares - Animal"], [1617, "Der Dritte Raum - Sieben (Neal White Rmx)"], [1743, "DOP - Zero Zero"], [1965, "DOP - The Riot FEAT. Noze"], [2215, "Dreadzone - Iron Shirt"], [2431, "Hot Chip - Boy From School (Erol Alkan's Extended Rework)"], [2824, "Siopis - Really Love Ya"], [3108, "Brian Cares - Hey DJ (Brians Recordskip Grid Edit Remix)"], [3286, "Audio Werner - Dba"], [3665, "Extrawelt - Lost In Willaura"], [3839, "Marko Fürstenberg - Espenhain (Sgi_s Remix)"], [4054, "Kollektiv Turmstrasse - Blutsbrüder (Original Mix)"], [4504, "I'm Lonely DUB"], [4770, "Audio Werner - Bakshi"], [4972, "Audio Werner - Flatfunk"], [5384, "Gianni Vitiello - Hiccup (AKA AKA Remix)"], [5541, "Redshape - It's In Rain"], [5712, "ANTONELLI ELECTR - Automatic Music (clubtrack)"], [6000, "dOP - Stock Option"], [6139, "Acid Pauli - Nymbiotic"], [6479, "Nicolas Jaar - Russian Dolls"], [6852, "BRENT FAIYAZ -FUCK THE WORLD"], [6912, "ICE Cube - BoB GuN"], [6950, "6563506_Stole_the_Night_Midland_Remix"], [7254, "Midland - Bring Joy (Radio Slaves Joy and Pain Remix)"], [7708, "GIANNI VITIELLO - tba NEW"], [7898, "GIANNI VITIELLO - tipsy"], [8049, "GIANNI VITIELLO - so many miles"], [8170, "Kuar (Henrik Schwarz Remix)"], [8307, "Moloko - Sing it back (Herbert's Tasteful Dub)"], [8372, "Three 6 Mafia - Sippin On Some Syrup"], [8509, "Extrawelt - Soopertrack"], [8922, "Claude Vonstroke - Who's Afraid of Detroit?"], [9044, "Etienne Jaumet - La visite"], [9335, "Randomer - Bring"], [9427, "Dr.alban - dr.alban - no coke"], [9478, "Urulu - No Need - Original Mix"], [9680, "Simian Mobile Disco - I Believe (Switch Remix)"], [9935, "bonde do role - Melo do Tabaco (radioclit rmx)"], [10172, "Kollektiv Turmstrasse - Wagnis"], [10231, "Only Freak - Cant Get Away (Solid Groove Remix)"], [10326, "Uner - Cocua"], [10402, "Ian Simmonds - The Esel (Dave Aju Remix)"]]}, {"side": "B", "src": "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/09b%202026-12-04%20DJ%20KINGALI%20-%20Fuchsbau%20%28Teil%202%29.mp3", "dur": 2952, "tracks": []}]}, {"num": "08", "day": "SAT", "date": "21.11.26", "sides": [{"side": "A", "src": "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/08a%202026-11-21%20DJ%20KINGALI%20-%20Fuchsbau%20%28Teil%201%29.mp3", "dur": 10801, "tracks": [[0, "GIANNI VITIELLO - rattrap"], [0, "GIANNI VITIELLO - bar25 rmx"], [169, "I'm Lonely DUB"], [329, "Kuar (Henrik Schwarz Remix)"], [646, "Audio Werner - Dba"], [767, "Mount Kimbie - Made To Stray (DJ Koze Remix)"], [1053, "Nicolas Jaar - The Student (Seth Troxler Remix)"], [1298, "Nicolas Jaar - Love Teacher"], [1455, "Nôze - Slum Girl"], [1525, "(Kollektiv Turmstrasse Rmx) Hot Chip - Hold On (Kollektiv Turmstrasse Remix)"], [1707, "Perc - Submit (Bumper Tool)"], [1754, "Perc - Submit (Original Mix)"], [1841, "Acid Pauli - Nymbiotic"], [2011, "Matthew Herbert - Around The House"], [2070, "Matthew Herbert - Close To Me"], [2286, "DJ Koze - Lets S Love"], [2655, "Moderat - Bad Kingdom (DJ Koze Remix)"], [2851, "DJ Koze - Nein König Nein (Original Mix)"], [3140, "SKALA V"], [3321, "Urulu - No Need - Original Mix"], [3596, "6173318_Ciel_De_Nuit_Original_Mix"], [3737, "YEKE YEKE"], [3894, "Daphni - Ye Ye"], [4047, "Solid Groove - Induceve - Ooooyessssir"], [4471, "Rampa & Re.You ft. Kissey - Say My Name"], [4630, "Etienne Jaumet - La visite"], [5257, "Extrawelt - Unter Tage"], [5368, "Jon Hopkins - Vessel (Four Tet Remix)"], [5869, "Midland - Bring Joy (Radio Slaves Joy and Pain Remix)"], [6288, "dOP - Stock Option"], [6515, "Hot Chip - Boy From School (Erol Alkan's Extended Rework)"], [7135, "Brian Cares - Hey DJ (Brians Recordskip Grid Edit Remix)"], [7360, "Redshape - It's In Rain"], [7710, "Only Freak - Cant Get Away (Solid Groove Remix)"], [7983, "Nicolas Jaar - El Bandido"], [8268, "Sbtrkt - Hold On"], [8645, "Extrawelt - Soopertrack"], [8994, "DJ BONGZ 0703 - Awoo yelle"], [9028, "Der Dritte Raum - Plutonium"], [9200, "Daso - Bummelzug (Afterhour Mix)"], [9606, "bonde do role - Gasolina (Radioclit RMX)"], [9886, "Barem - Kolimar (Original Mix)"], [10073, "Barem - Tres De Niul (Original Mix  Digital Only)"], [10440, "ANTONELLI ELECTR - Dubby Disco"], [10742, "6161980_301_Original_Mix"]]}, {"side": "B", "src": "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/08b%202026-11-21%20DJ%20KINGALI%20-%20Fuchsbau%20%28Teil%202%29.mp3", "dur": 5858, "tracks": [[0, "ANTONELLI ELECTR - Dubby Disco"], [0, "6161980_301_Original_Mix"], [92, "Siopis - Really Love Ya"], [433, "Moodymann - I'd Rather Be Lonely"], [634, "Moodymann - Freeki Mutha F cker"], [818, "Detroit Grand Pubahs - Surrender (The Bedroom Edit)"], [916, "Claude Vonstroke - Who's Afraid of Detroit?"], [983, "Detroit Grand Pubahs - Tig O' Bake Fitties"], [1321, "El_Txef_A - Highway Love (Original Mix)"], [1691, "Audio Werner - Bakshi"], [2080, "Matthias Tanzmann - Swim"], [2342, "Massive Attack - Karmacoma"], [2446, "Len Faki - My Black Sheep"], [2591, "Christian Burkhardt - Kreiskollaps"], [2780, "Christian Burkhardt - Contemporary Box"], [3094, "Metro Area - Nerves"], [3410, "Komytea - Mosaik"], [3525, "Dubtribe Sound System - Do It Now"], [3977, "Matt Star - Kuhle Fliege (Jonas Kopp Androgeno Remix)"], [4158, "(Kollektiv Turmstrasse Rmx) Johnjon - Meanwhile (Kollektiv Turmstrasse Remix)"], [4395, "Ellen Allien - Titel 07"], [4688, "Nicolas Jaar - Russian Dolls (Ryan Crosson remix)"], [4937, "Extrawelt - b1-titelheld (fsk 18)"], [5089, "Brian Cares - Say Say (Mymy Version)"], [5509, "DJ.kingali - shari vari"], [5702, "Trentemøller - Miss you (original version radio edit)"]]}]}, {"num": "07", "day": "SAT", "date": "07.11.26", "sides": [{"side": "A", "src": "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/07a%202026-11-07%20DJ%20KINGALI%20-%20Fuchsbau%20%28Teil%201%29.mp3", "dur": 10801, "tracks": [[0, "DOP - Zero Zero"], [273, "Aquarius Heaven - Cant Buy Love (feat. Dani Sicilianos)"], [622, "Christian Burkhardt - Ovaco"], [809, "Brian Cares - Animal"], [1145, "Daphni - Ye Ye"], [1317, "Der Dritte Raum - Sieben (Neal White Rmx)"], [1512, "Ditch - B2 - Bachelor Girl"], [1769, "DOP - The Riot FEAT. Noze"], [1997, "GIANNI VITIELLO - inebriation"], [2263, "GIANNI VITIELLO - harmonic"], [2497, "Siopis - Really Love Ya"], [2721, "Brian Cares - Hey DJ (Brians Recordskip Grid Edit Remix)"], [2792, "6217794_The_Owl_Original_Mix"], [3018, "Acid Pauli - Nymbiotic"], [3477, "dOP - Stock Option"], [3646, "Uner - Pallene"], [3759, "Alejandro Mosso - Pampa"], [3980, "Audio Werner - Moved"], [4346, "Extrawelt - Swallow the Leader"], [4409, "Intrusion - Tswana Dub"], [4578, "Kollektiv Turmstrasse - Milieu"], [4822, "Antonelli Electr. - Dubby Disco"], [5117, "ANTONELLI ELECTR - Dubby Disco"], [5226, "Midland - Bring Joy (Radio Slaves Joy and Pain Remix)"], [5770, "Urulu - No Need - Original Mix"], [5946, "I'm Lonely DUB"], [6243, "Solid Groove - Induceve - Ooooyessssir"], [6328, "Only Freak - Cant Get Away (Solid Groove Remix)"], [6444, "Edu K - Sex O'matic (Solid Groove Mix)"], [6530, "Hot Chip - Over and Over (Solid Groove Remix)"], [6934, "Extrawelt - Added Planet (Dead Quadrant Edit)"], [7121, "Audio Werner - Bakshi"], [7161, "Extrawelt - Soopertrack"], [7368, "GIANNI VITIELLO - tipsy"], [7672, "Gianni Amoroso - Snow Woman (Original Mix)"], [7918, "GIANNI VITIELLO - let me explain fix"], [8174, "GIANNI VITIELLO - stay"], [8462, "Gianni Vitiello - vertigo bird-II"], [8580, "GIANNI VITIELLO - vertigo bird final"], [8741, "GIANNI VITIELLO - softies world"], [8844, "GIANNI VITIELLO - darque phonque"], [8940, "GIANNI VITIELLO - bar25 rmx"], [9255, "Kollektiv Turmstrasse - Blutsbrüder (Original Mix)"], [9463, "Marko Furstenberg - Falling Leaves"], [9659, "Matthew Burton, Kate Rathod - Warehouse Fool (Original Mix)"], [9839, "Matthew Herbert - In The Kitchen"], [10052, "Herbert - Close To Me"], [10240, "6161980_301_Original_Mix"], [10423, "DJ Koze - Nein König Nein (Original Mix)"], [10680, "Lebron Brothers oRCHESTRA - Summertime Blues"]]}, {"side": "B", "src": "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/07b%202026-11-07%20DJ%20KINGALI%20-%20Fuchsbau%20%28Teil%202%29.mp3", "dur": 7098, "tracks": []}]}, {"num": "06", "day": "FRI", "date": "11.09.26", "sides": [{"side": "A", "src": "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/06a%202026-09-11%20DJ%20KINGALI%20-%20Fuchsbau%20%28Teil%201%29.mp3", "dur": 5274, "tracks": [[0, "6161980_301_Original_Mix"], [0, "Adam Beyer & Joel Mull - Forming Dies (Original Mix)"], [303, "Christian Burkhardt - Ovaco"], [428, "Brian Cares - Animal"], [867, "Daphni - Ye Ye"], [961, "GIANNI VITIELLO - inebriation"], [1136, "GIANNI VITIELLO - hiccup"], [1232, "GIANNI VITIELLO - harmonic"], [1439, "Brian Cares - Hey DJ (Brians Recordskip Grid Edit Remix)"], [1670, "6217794_The_Owl_Original_Mix"], [1976, "6234811_Home_Original_Mix"], [2296, "Extrawelt - Lost In Willaura"], [2498, "Marko Fürstenberg - Espenhain (Sgi_s Remix)"], [2720, "Minilogue - The Leopard (Extrawelt Remix)"], [2990, "Mount Kimbie - Made To Stray (DJ Koze Remix)"], [3037, "DJ Koze - Lets S Love"], [3115, "DJ Koze - Nein König Nein (Original Mix)"], [3253, "Brian Cares - Say Say (Original)"], [3308, "Abschied25"], [3336, "6210373_Jam_Pot_Original_Mix"], [3392, "Nicolas Jaar - The Student (Original Mix)"], [3430, "Nicolas Jaar - Mi Mujer"], [3676, "Matthew Herbert - Close To Me"], [3916, "Acid Pauli - Symbiotic"], [3950, "Acid Pauli - Nymbiotic"], [4111, "SKALA V"], [4256, "Audio Werner - Moved"], [4501, "Extrawelt - Swallow the Leader"], [4579, "Intrusion - Tswana Dub"], [5166, "Kollektiv Turmstrasse - Milieu"]]}, {"side": "B", "src": "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/06b%202026-09-11%20DJ%20KINGALI%20-%20Fuchsbau%20%28Teil%202%29.mp3", "dur": 10801, "tracks": [[0, "(Kollektiv Turmstrasse Rmx) Hot Chip - Hold On (Kollektiv Turmstrasse Remix)"], [0, "Kollektiv Turmstrasse - Milieu"], [190, "Antonelli Electr. - Dubby Disco"], [427, "DJ Koze - Lets S Love"], [689, "Brian Cares - Rejected"], [1139, "Camea - Dub Me Ohne (Dana Ruh S Ohne Remix)"], [1307, "Dop - No More Daddy (Ame Remix)"], [1493, "Four Tet - Ocoras"], [1547, "Franco Cinelli - Green & Blue (Damian Schwartz Remix)"], [1685, "GIANNI VITIELLO - tipsy"], [1913, "GIANNI VITIELLO - vertigo bird"], [2059, "GIANNI VITIELLO - bar25 rmx"], [2242, "GIANNI VITIELLO - stay"], [2570, "Etienne Jaumet - La visite"], [2747, "Kollektiv Turmstrasse - Holunderbaum (original)"], [2956, "Pavel Petrov - Friends Forever (Ardalan Remix)"], [3013, "Jon Hopkins - Vessel (Four Tet Remix)"], [3216, "dOP - Stock Option"], [3441, "Christian Burkhardt - Doubledub"], [3605, "Brian Cares - Say Say (Original)"], [3665, "Brian Cares - Hey DJ (Brians Recordskip Grid Edit Remix)"], [3896, "Siopis - Really Love Ya"], [4204, "Moloko - Sing it back (Herbert's Tasteful Dub)"], [4600, "Nicolas Jaar - El Bandido"], [4953, "Solar And Poppcke - Kollektor"], [5113, "Seth Troxler - The Student (Seth Troxler Remix)"], [5167, "Aquarius Heaven - Cant Buy Love (feat. Dani Sicilianos)"], [5289, "DOP - Zero Zero"], [5609, "Detroit Grand Pubahs - Surrender (The Bedroom Edit)"], [5834, "Kollektiv Turmstrasse - Blutsbraeder (Blutsbraeder Solomun Remix)"], [6022, "Kingdom - Fogs (Original Mix)"], [6056, "Dapayk Solo - Didn't I"], [6079, "Daso - TGV"], [6300, "Mood II Swing - Function"], [6554, "Roman Flügel - PianoPiano"], [6600, "Ruede Hagelstein & Meggy - Embezzle Me (Tiefschwarz Remix)"], [7046, "Alex Niggemann - Black Rose"], [7420, "Alejandro Mosso - Pampa"], [7801, "Nicolas Jaar - Russian Dolls"], [8188, "Nico From Noze - Amor o linda"], [8348, "Motorcitysoul - Hatohay (Manuel Tur & Dplay Remix)"], [8596, "Miyagi - Mescal Lane (Kora Remix)"], [8737, "Lebron Brothers oRCHESTRA - Summertime Blues"], [8910, "Moodymann - Joy Ii"], [9095, "Moodymann - The Fourth Track"], [9151, "Nôze - Remember Love (Dop Remix)"], [9357, "Sepalcure - Eternally Yrs"], [9552, "Roman Flügel - Wilkie"], [9623, "Roman Fluegel, Simian Mobile Disco - Hachinoko (Original Mix)"], [9934, "Uner - Pallene"], [10057, "Marko Furstenberg - 2006"], [10128, "Freund Der Familie - Sark (Marko's La Coupee Mix)"], [10382, "Marko Fürstenberg - Espenhain"], [10489, "Marko Furstenberg - BBT"], [10593, "Trentemøller - Miss you (trentemoller remix radio edit)"], [10620, "Trentemøller - Miss you (original version radio edit)"]]}]}, {"num": "05", "day": "SUN", "date": "16.08.26", "sides": [{"side": "A", "src": "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/05a%202026-08-16%20DJ%20KINGALI%20-%20Fuchsbau%20%28Teil%201%29.mp3", "dur": 10100, "tracks": [[0, "Marko F|rstenberg - Without You (Sven Weisemann Rmx)"], [0, "Marko Furstenberg - 2006"], [38, "Marko F|rstenberg - Without You"], [201, "Marko Fürstenberg - Espenhain"], [297, "Marko Fürstenberg - Espenhain (Sgi_s Remix)"], [503, "Kollektiv Turmstrasse - Blutsbraeder (Blutsbraeder Solomun Remix)"], [698, "Makossa & Megablast - Coming Home Feat Hubert Tubbs (Original Version)"], [961, "Audio Werner - Dba"], [1172, "Detroit Grand Pubahs - Surrender (The Bedroom Edit)"], [1349, "Nicolas Jaar - The student (seth troxtler mix)"], [1560, "Nicolas Jaar - El Bandido"], [1603, "Seth Troxler & Matthew Dear - Hurt (Original Mix)"], [1665, "GIANNI VITIELLO - tba-new"], [1834, "GIANNI VITIELLO - inebriation"], [2016, "GIANNI VITIELLO - hiccup"], [2131, "GIANNI VITIELLO - harmonic"], [2270, "Daphni - Ye Ye"], [2452, "6161980_301_Original_Mix"], [2711, "Siopis - Really Love Ya"], [3066, "Hot Chip - Boy From School (Erol Alkan's Extended Rework)"], [3394, "ZINC - Love To Feel This Way (feat Jamie George)"], [3556, "Mount Kimbie - Made To Stray (DJ Koze Remix)"], [3836, "The Very Best (Esau Mwamwaya & Radioclit) - 02 Wena"], [4211, "Minilogue - The Leopard (Extrawelt Remix)"], [4412, "Extrawelt - Lost In Willaura"], [4699, "Florian Kruse, Hendrik Burkhard, TheGround - Homeless Hearts (Ruede Hagelstein Remix)"], [4982, "#16 - Matias Aguayo - Minimal (DJ Koze Radio Edit)"], [5121, "DJ Koze - Nein König Nein (Original Mix)"], [5329, "Nôze - Danse Avec Moi (DJ Koze Rework)"], [5555, "Audio Injection - Operation A (Drumcell Remix)"], [5642, "Acid Pauli - The Real Sidney"], [5764, "Der Dritte Raum - Swing Bop (Side A)"], [5880, "Der Dritte Raum - Swing Bop (Side B)"], [6147, "Noze - Boredom"], [6348, "GIANNI VITIELLO - bar25 rmx"], [6715, "GIANNI VITIELLO - stay"], [7213, "Extrawelt - b2-stammgast"], [7323, "Edu K - Sex O'matic (Solid Groove Mix)"], [7374, "Brian Cares - Say Say (Original)"], [7478, "Nico From Noze - Amor o linda"], [7541, "Nôze - Remember Love (Dop Remix)"], [7696, "Trentemøller - Miss you (original version radio edit)"], [7769, "dOP - Stock Option"], [7928, "4106063_I_See_Lights_Karmon_Remix"], [8286, "Simian Mobile Disco - I Believe (Switch Remix)"], [8687, "Brian Cares - Animal"], [9166, "Radioclit - Secousse (Original Mix)"], [9357, "Richtberg & Wojkowski - Paint It Black (Chase Buch Remix)"], [9626, "Brian Cares - Hey DJ (Brians Recordskip Grid Edit Remix)"], [9990, "Extrawelt - Soopertrack"]]}]}, {"num": "04", "day": "FRI", "date": "31.07.26", "sides": [{"side": "A", "src": "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/04%202026-07-31%20DJ%20KINGALI%20-%20Fuchsbau.mp3", "dur": 3812, "tracks": [[0, "Florian Kruse, Hendrik Burkhard, TheGround - Homeless Hearts (Ruede Hagelstein Remix)"], [0, "Rampa & Re.You ft. Kissey - Say My Name"], [62, "Minilogue - The Leopard (Extrawelt Remix)"], [376, "DJ Koze - Nein König Nein (Original Mix)"], [716, "Gianni Amoroso - Snow Woman (Original Mix)"], [894, "Nico From Noze - Amor o linda"], [1167, "Siopis - Really Love Ya"], [1386, "Sascha Braemer - Love Delirium"], [1547, "GIANNI VITIELLO - inebriation"], [1903, "Brian Cares - Animal"], [2126, "dOP - Stock Option"], [2616, "PUSSY DRIP"], [2890, "eL Tex ef - see it all (near you edit)"], [3120, "JOE SMOOTH _ Promised Land"], [3572, "BOLO AJIBADE - OMALICHA"], [3786, "WIZKID - Essence"]]}]}, {"num": "03", "day": "SAT", "date": "18.07.26", "sides": [{"side": "A", "src": "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/03a%202026-07-18%20DJ%20KINGALI%20-%20Fuchsbau%20%28Teil%201%29.mp3", "dur": 2980, "tracks": []}, {"side": "B", "src": "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/03b%202026-07-18%20DJ%20KINGALI%20-%20Fuchsbau%20%28Teil%202%29.mp3", "dur": 987, "tracks": []}]}, {"num": "02", "day": "SUN", "date": "31.05.26", "sides": [{"side": "A", "src": "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/02%202026-05-31%20DJ%20KINGALI%20-%20Fuchsbau.mp3", "dur": 1725, "tracks": []}]}, {"num": "01", "day": "SAT", "date": "30.05.26", "sides": [{"side": "A", "src": "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/01%202026-05-30%20DJ%20KINGALI%20-%20Fuchsbau.mp3", "dur": 10801, "tracks": []}]}];
+const $ = id => document.getElementById(id);
+const audio = $('audio'), deck = $('deck');
+const ICON = {
+  play:'<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9.5-5.5z"/></svg>',
+  pause:'<svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 2h3v12h-3zM9.5 2h3v12h-3z"/></svg>'
+};
+const fmt = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+  return h ? `${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}` : `${m}:${String(x).padStart(2,'0')}`; };
+const len = s => s >= 3600 ? `${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,'0')} h` : `${Math.round(s/60)} min`;
+const esc = t => t.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let cur = null; // {set, side}
+
+// render list
+$('sets').innerHTML = SETS.map((s, si) => `
+  <section class="set" id="set-${s.num}" data-i="${si}">
+    <div class="set-row">
+      <div class="set-no">${s.num}</div>
+      <div><div class="set-date">${s.day} ${s.date}</div>
+        <span class="set-sub">FUCHSBAU · <span class="num">${len(s.sides.reduce((a,b)=>a+b.dur,0))}</span></span></div>
+      <div class="sides">${s.sides.map((d, di) => `
+        <button class="side" data-s="${si}" data-d="${di}" aria-label="Set ${s.num} Side ${d.side} abspielen">
+          <span class="side-ic">${ICON.play}</span><span class="side-l">SIDE ${d.side}</span><span class="num">${len(d.dur)}</span>
+        </button>`).join('')}</div>
+    </div>
+    <div class="tl-wrap"><div class="tl-inner">${
+      s.sides.some(d => d.tracks.length)
+        ? `<ol class="tl">${s.sides.map((d, di) => d.tracks.length ? (s.sides.length > 1 ? `<li class="tl-side">SIDE ${d.side}</li>` : '') +
+            d.tracks.map((t, ti) => `<li data-d="${di}" data-t="${ti}"><button data-s="${si}" data-d="${di}" data-at="${t[0]}"><span class="t">${fmt(t[0])}</span><span>${esc(t[1])}</span></button></li>`).join('') : '').join('')}</ol>`
+        : `<p class="tl-none">Für diese Nacht gibt es keine Tracklist.</p>`
+    }</div></div>
+  </section>`).join('');
+
+function trackIndex(side, t) {
+  let i = -1; side.tracks.forEach((x, k) => { if (x[0] <= t + .5) i = k; }); return i;
+}
+const key = side => 'kingali-pos:' + side.src;
+
+function load(si, di, at) {
+  const s = SETS[si], d = s.sides[di];
+  if (!cur || cur.s !== si || cur.d !== di) {
+    if (cur) localStorage.setItem(key(SETS[cur.s].sides[cur.d]), audio.currentTime);
+    cur = { s:si, d:di };
+    audio.src = d.src;
+    const saved = +localStorage.getItem(key(d)) || 0;
+    audio.currentTime = at ?? (saved > 5 && saved < d.dur - 10 ? saved : 0);
+    $('ticks').innerHTML = d.tracks.slice(1).map(t => `<span class="tick" style="left:${t[0]/d.dur*100}%"></span>`).join('');
+    $('tot').textContent = fmt(d.dur);
+    $('infoSet').textContent = `NR ${s.num} · SIDE ${d.side}`;
+    document.querySelectorAll('.set').forEach(el => el.classList.toggle('is-active', +el.dataset.i === si));
+    document.querySelectorAll('.set').forEach(el => { if (+el.dataset.i === si) el.classList.add('is-open'); });
+    deck.classList.add('is-on');
+    if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({
+      title:`Fuchsbau ${s.date} · Side ${d.side}`, artist:'DJ KINGALI', album:'Mixtapes Fuchsbau',
+      artwork:[{ src:'img/kingali_fuchsbau.webp', sizes:'1024x1024', type:'image/webp' }] });
+  } else if (at != null) audio.currentTime = at;
+  audio.play();
+}
+
+function toggle(si, di) {
+  if (cur && cur.s === si && cur.d === di) audio.paused ? audio.play() : audio.pause();
+  else load(si, di);
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-s]'); if (!b) return;
+  const si = +b.dataset.s, di = +b.dataset.d;
+  if (b.dataset.at != null) load(si, di, +b.dataset.at); else toggle(si, di);
+});
+$('play').onclick = () => cur && (audio.paused ? audio.play() : audio.pause());
+
+function jump(dir) {
+  if (!cur) return; const d = SETS[cur.s].sides[cur.d]; if (!d.tracks.length) { audio.currentTime += dir * 30; return; }
+  let i = trackIndex(d, audio.currentTime);
+  if (dir < 0 && i >= 0 && audio.currentTime - d.tracks[i][0] > 4) audio.currentTime = d.tracks[i][0];
+  else { i = Math.min(Math.max(i + dir, 0), d.tracks.length - 1); audio.currentTime = d.tracks[i][0]; }
+}
+$('prev').onclick = () => jump(-1); $('next').onclick = () => jump(1);
+if ('mediaSession' in navigator) {
+  navigator.mediaSession.setActionHandler('previoustrack', () => jump(-1));
+  navigator.mediaSession.setActionHandler('nexttrack', () => jump(1));
+}
+
+let lastTi = null;
+function paint() {
+  const playing = !audio.paused;
+  $('play').innerHTML = playing ? ICON.pause : ICON.play;
+  document.querySelectorAll('.side').forEach(b => {
+    const on = cur && +b.dataset.s === cur.s && +b.dataset.d === cur.d && playing;
+    b.classList.toggle('is-playing', on); b.querySelector('.side-ic').innerHTML = on ? ICON.pause : ICON.play;
+  });
+}
+audio.addEventListener('play', paint); audio.addEventListener('pause', () => { paint(); cur && localStorage.setItem(key(SETS[cur.s].sides[cur.d]), audio.currentTime); });
+audio.addEventListener('timeupdate', () => {
+  if (!cur || dragging) return;
+  const d = SETS[cur.s].sides[cur.d], t = audio.currentTime;
+  setPos(t / d.dur); $('cur').textContent = fmt(t);
+  const ti = trackIndex(d, t);
+  if (ti !== lastTi) {
+    lastTi = ti;
+    $('infoTrack').textContent = ti >= 0 ? d.tracks[ti][1] : 'Fuchsbau · live';
+    document.querySelectorAll('.tl li.now').forEach(li => li.classList.remove('now'));
+    const li = document.querySelector(`#set-${SETS[cur.s].num} li[data-d="${cur.d}"][data-t="${ti}"]`); li && li.classList.add('now');
+  }
+  if (Math.floor(t) % 10 === 0) localStorage.setItem(key(d), t);
+});
+audio.addEventListener('ended', () => { const s = SETS[cur.s]; localStorage.removeItem(key(s.sides[cur.d])); if (cur.d + 1 < s.sides.length) load(cur.s, cur.d + 1, 0); });
+
+// timeline scrub
+const tl = $('tl'); let dragging = false;
+function setPos(p) { p = Math.min(Math.max(p, 0), 1); $('fill').style.width = p * 100 + '%'; $('knob').style.left = p * 100 + '%'; }
+const ratio = e => { const r = tl.getBoundingClientRect(); return Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1); };
+tl.addEventListener('pointerdown', e => { if (!cur) return; dragging = true; tl.classList.add('drag'); tl.setPointerCapture(e.pointerId); setPos(ratio(e)); });
+tl.addEventListener('pointermove', e => {
+  if (!cur) return; const d = SETS[cur.s].sides[cur.d], p = ratio(e), t = p * d.dur, ti = trackIndex(d, t);
+  const tip = $('tip'); tip.textContent = fmt(t) + (ti >= 0 ? '  ' + d.tracks[ti][1] : ''); tip.style.left = Math.min(Math.max(p*100, 8), 92) + '%';
+  if (dragging) { setPos(p); $('cur').textContent = fmt(t); }
+});
+tl.addEventListener('pointerup', e => { if (!dragging) return; dragging = false; tl.classList.remove('drag'); audio.currentTime = ratio(e) * SETS[cur.s].sides[cur.d].dur; });
+
+document.addEventListener('keydown', e => {
+  if (!cur || e.target.closest('input,textarea')) return;
+  if (e.code === 'Space') { e.preventDefault(); audio.paused ? audio.play() : audio.pause(); }
+  if (e.code === 'ArrowRight') jump(1); if (e.code === 'ArrowLeft') jump(-1);
+});
+$('play').innerHTML = ICON.play;
+</script>
+</body>
+</html>
