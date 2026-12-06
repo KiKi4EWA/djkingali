@@ -12,10 +12,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUBLISH = {"09"}
 # Cover pro Abend (Flyer), als WebP in img/
 COVERS = {"09": "img/cover_09.webp"}
-# Kanäle vom Fuchsbau im Footer: (Label, URL). Leer = nicht anzeigen.
+# Kanäle vom Fuchsbau (eigener Venue-Block unter den Sets, nicht im Footer): (Label, URL). Leer = nicht anzeigen.
 FUCHSBAU_LINKS = [("WEBSITE","https://fuchsbaukreuzberg.de/"),("INSTAGRAM","https://www.instagram.com/fuchsbau_kreuzberg_berlin/"),("FACEBOOK","https://www.facebook.com/fuchsbaukreuzberg/")]
 # Kanäle von DJ KINGALI im Footer: (Label, URL). Leer = nicht anzeigen.
-KINGALI_LINKS = [("INSTAGRAM","https://www.instagram.com/mil_dolores_pequenos/"),("SOUNDCLOUD","https://soundcloud.com/daniel-matysiak"),("LABEL","https://4spur-records.de/")]
+KINGALI_LINKS = [("SOUNDCLOUD","https://soundcloud.com/daniel-matysiak"),("LABEL","https://4spur-records.de/")]
 # Booking-Adresse für Footer und schema.org. Leer = nicht anzeigen.
 BOOKING = "booking@kingali.de"
 def foot_links(name,links):
@@ -133,7 +133,7 @@ tpl=open(os.path.join(ROOT,"tools","mixtapes.template.html"),encoding="utf-8").r
 js=json.dumps(data,ensure_ascii=False).replace("</","<\\/")
 covers=[x["cover"] for x in data if x["cover"]]
 hero=(covers[0].replace(".webp","_band.webp") if covers else "img/kingali_fuchsbau.webp")
-out=tpl.replace("{{OGIMG}}",covers[0] if covers else "img/kingali_fuchsbau.webp").replace("{{HERO}}",hero).replace("{{HEROCLASS}}","is-blur" if covers else "").replace("{{NIGHTS}}",f"{len(sets)} NIGHT"+("S" if len(sets)!=1 else "")).replace("{{DATA}}",js).replace("{{COUNT}}",str(len(sets))).replace("{{SETSHTML}}",sets_html).replace("{{JSONLD}}",jsonld).replace("{{FUCHSBAU}}",foot_links("FUCHSBAU",FUCHSBAU_LINKS)).replace("{{KINGALI}}",foot_links("KINGALI",KINGALI_LINKS)).replace("{{BOOKING}}",f'<b>BOOKING</b><a class="num" href="mailto:{BOOKING}">{BOOKING}</a>' if BOOKING else "")
+out=tpl.replace("{{OGIMG}}",covers[0] if covers else "img/kingali_fuchsbau.webp").replace("{{HERO}}",hero).replace("{{HEROCLASS}}","is-blur" if covers else "").replace("{{NIGHTS}}",f"{len(sets)} NIGHT"+("S" if len(sets)!=1 else "")).replace("{{DATA}}",js).replace("{{COUNT}}",str(len(sets))).replace("{{SETSHTML}}",sets_html).replace("{{JSONLD}}",jsonld).replace("{{VENUE}}",('<section class="venue" aria-label="Fuchsbau"><b>RECORDED AT</b><span class="where">FUCHSBAU · PLANUFER <span class="num">96</span> · KREUZBERG</span>'+"".join(f'<a href="{u}" target="_blank" rel="noopener">{l}</a>' for l,u in FUCHSBAU_LINKS)+"</section>") if FUCHSBAU_LINKS else "").replace("{{KINGALI}}",foot_links("KINGALI",KINGALI_LINKS)).replace("{{BOOKING}}",f'<b>BOOKING</b><a class="num" href="mailto:{BOOKING}">{BOOKING}</a>' if BOOKING else "")
 open(os.path.join(ROOT,"index.html"),"w",encoding="utf-8").write(out)
 # Alte Adresse /mixtapes.html leitet auf die Startseite weiter (Anker #set-NN bleibt erhalten)
 open(os.path.join(ROOT,"mixtapes.html"),"w",encoding="utf-8").write('''<!DOCTYPE html>
