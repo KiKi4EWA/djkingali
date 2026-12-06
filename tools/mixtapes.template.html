@@ -56,7 +56,7 @@
     .hero h1 { position:absolute; z-index:2; left:clamp(1rem,4vw,2.5rem); bottom:clamp(1.2rem,4vw,2.4rem);
       font-weight:400; font-size:clamp(3.4rem,11vw,9.5rem); line-height:.86; letter-spacing:.03em;
       color:rgba(195,175,255,.66); mix-blend-mode:screen; }
-    .hero h1 span { display:block; font-size:.2em; letter-spacing:.32em; margin-top:.9em; color:var(--text); opacity:.7; mix-blend-mode:normal; }
+    .hero h1 > span { display:block; font-size:.2em; letter-spacing:.32em; margin-top:.9em; color:var(--text); opacity:.7; mix-blend-mode:normal; }
 
     main { max-width:980px; margin:0 auto; padding:0 clamp(1rem,4vw,2.5rem); }
     .foot { --gut:clamp(1rem,4vw,2.5rem); width:calc(100% - 2*var(--gut)); max-width:calc(980px - 2*var(--gut)); margin:4rem auto 0; padding:1.6rem 0 0;
@@ -69,12 +69,18 @@
     .foot a:hover { color:#fff; }
     .foot a.num { font-size:.82rem; letter-spacing:.02em; }
     .foot .legal { justify-content:flex-end; align-self:end; }
-    .venue { margin-top:3.2rem; display:flex; flex-wrap:wrap; align-items:baseline; gap:.6rem 1.3rem;
-      font-size:.62rem; letter-spacing:.26em; color:var(--dim); }
-    .venue b { flex-basis:100%; font-weight:400; font-size:.55rem; color:rgba(200,212,255,.28); }
-    .venue .where { color:var(--text); opacity:.75; margin-right:.6rem; }
-    .venue a { color:inherit; text-decoration:none; transition:color .2s var(--ease); }
-    .venue a:hover { color:#fff; }
+    .fx { position:relative; display:inline-block; cursor:pointer; outline:none; border-bottom:1px dotted rgba(200,212,255,.3); }
+    .fx::before { content:""; position:absolute; left:-.6rem; right:-.6rem; bottom:100%; height:.8rem; }
+    .fx-ico { position:absolute; z-index:20; left:50%; bottom:calc(100% + .55rem); display:flex; gap:.25rem; padding:.3rem;
+      background:rgba(12,12,28,.94); border:1px solid var(--line); border-radius:999px; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+      opacity:0; visibility:hidden; pointer-events:none; transform:translate(-50%,4px);
+      transition:opacity .18s var(--ease), transform .18s var(--ease), visibility 0s .18s; }
+    .fx:hover .fx-ico, .fx:focus-within .fx-ico, .fx.open .fx-ico { opacity:1; visibility:visible; pointer-events:auto; transform:translate(-50%,0);
+      transition:opacity .18s var(--ease), transform .18s var(--ease), visibility 0s; }
+    .fx-ico a { display:grid; place-items:center; width:1.9rem; height:1.9rem; border-radius:50%; color:var(--dim); transition:color .2s var(--ease), background .2s var(--ease); }
+    .fx-ico a:hover, .fx-ico a:focus-visible { color:#fff; background:rgba(255,255,255,.08); }
+    .fx-ico svg { width:1rem; height:1rem; }
+    @media (prefers-reduced-motion:reduce) { .fx-ico { transition:none; transform:translate(-50%,0); } }
     .meta { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; padding:1.6rem 0 2.2rem;
       font-size:clamp(.6rem,1.6vw,.72rem); letter-spacing:.28em; color:var(--dim); }
 
@@ -230,13 +236,12 @@
 
   <header class="hero {{HEROCLASS}}">
     <img src="{{HERO}}" alt="">
-    <h1>MIXTAPES<span>DJ KINGALI · FUCHSBAU BERLIN</span></h1>
+    <h1>MIXTAPES<span>DJ KINGALI · {{FX}} BERLIN</span></h1>
   </header>
 
   <main>
     <div class="meta"><span>{{NIGHTS}} · RECORDED LIVE</span><span>HOUSE · MINIMAL · DUB TECHNO</span></div>
     <div id="sets">{{SETSHTML}}</div>
-    {{VENUE}}
   </main>
   <footer class="foot">
     <nav aria-label="DJ KINGALI">{{KINGALI}}</nav>
@@ -292,6 +297,12 @@ const fmt = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s/3600),
 const len = s => s >= 3600 ? `${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,'0')} h` : `${Math.round(s/60)} min`;
 const esc = t => t.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+const FX = {{FXJS}};
+document.addEventListener('click', e => {
+  const f = e.target.closest('.fx');
+  document.querySelectorAll('.fx.open').forEach(x => x !== f && x.classList.remove('open'));
+  if (f && !e.target.closest('.fx-ico')) f.classList.toggle('open');
+});
 let cur = null; // {set, side}
 
 // render list
@@ -300,7 +311,7 @@ if (!$('sets').children.length) $('sets').innerHTML = SETS.map((s, si) => `
     <div class="set-row${s.cover ? ' has-cover' : ''}">
       ${s.cover ? `<div class="cover"><img src="${s.cover}" alt="Flyer ${s.day} ${s.date}"></div>` : `<div class="set-no">${s.num}</div>`}
       <div><h2 class="set-date">${s.day} ${s.date}</h2>
-        <span class="set-sub">NR ${s.num} · FUCHSBAU · <span class="num">${len(s.sides.reduce((a,b)=>a+b.dur,0))}</span></span></div>
+        <span class="set-sub">NR ${s.num} · ${FX} · <span class="num">${len(s.sides.reduce((a,b)=>a+b.dur,0))}</span></span></div>
       <div class="sides">${s.sides.map((d, di) => `
         <button class="side" data-s="${si}" data-d="${di}" aria-label="Set ${s.num} Side ${d.side} abspielen">
           <span class="side-ic">${ICON.play}</span><span class="side-l">SIDE ${d.side}</span><span class="num">${len(d.dur)}</span>

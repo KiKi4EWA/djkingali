@@ -12,12 +12,20 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUBLISH = {"09"}
 # Cover pro Abend (Flyer), als WebP in img/
 COVERS = {"09": "img/cover_09.webp"}
-# Kanäle vom Fuchsbau (eigener Venue-Block unter den Sets, nicht im Footer): (Label, URL). Leer = nicht anzeigen.
+# Kanäle vom Fuchsbau: erscheinen als Icons beim Hover/Tap auf „FUCHSBAU“: (Label, URL). Leer = nicht anzeigen.
 FUCHSBAU_LINKS = [("WEBSITE","https://fuchsbaukreuzberg.de/"),("INSTAGRAM","https://www.instagram.com/fuchsbau_kreuzberg_berlin/"),("FACEBOOK","https://www.facebook.com/fuchsbaukreuzberg/")]
 # Kanäle von DJ KINGALI im Footer: (Label, URL). Leer = nicht anzeigen.
-KINGALI_LINKS = [("SOUNDCLOUD","https://soundcloud.com/daniel-matysiak"),("LABEL","https://4spur-records.de/")]
+KINGALI_LINKS = [("INSTAGRAM","https://www.instagram.com/mil_dolores_pequenos/"),("SOUNDCLOUD","https://soundcloud.com/daniel-matysiak"),("LABEL","https://4spur-records.de/")]
 # Booking-Adresse für Footer und schema.org. Leer = nicht anzeigen.
 BOOKING = "booking@kingali.de"
+
+FX_ICONS={"WEBSITE":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>',
+ "INSTAGRAM":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg>',
+ "FACEBOOK":'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.4 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4V10.4H7.7v3h2.6V21z"/></svg>'}
+def fx_html(label="FUCHSBAU"):
+    if not FUCHSBAU_LINKS: return label
+    ico="".join(f'<a href="{u}" target="_blank" rel="noopener" aria-label="Fuchsbau {l.title()}" title="Fuchsbau {l.title()}">{FX_ICONS.get(l,l)}</a>' for l,u in FUCHSBAU_LINKS)
+    return f'<span class="fx" tabindex="0">{label}<span class="fx-ico">{ico}</span></span>'
 def foot_links(name,links):
     return (f"<b>{name}</b>"+"".join(f'<a href="{u}" target="_blank" rel="noopener">{l}</a>' for l,u in links)) if links else ""
 DAYS = ["MON","TUE","WED","THU","FRI","SAT","SUN"]
@@ -86,7 +94,7 @@ def set_html(si,s):
     else: tl='<p class="tl-none">Für diese Nacht gibt es keine Tracklist.</p>'
     cov=f'<div class="cover"><img src="{s["cover"]}" alt="Flyer {s["day"]} {s["date"]}"></div>' if s["cover"] else f'<div class="set-no">{s["num"]}</div>'
     return (f'<section class="set" id="set-{s["num"]}" data-i="{si}"><div class="set-row{" has-cover" if s["cover"] else ""}">{cov}'
-      f'<div><h2 class="set-date">{s["day"]} {s["date"]}</h2><span class="set-sub">NR {s["num"]} · FUCHSBAU · <span class="num">{ln(tot)}</span></span></div>'
+      f'<div><h2 class="set-date">{s["day"]} {s["date"]}</h2><span class="set-sub">NR {s["num"]} · {fx_html()} · <span class="num">{ln(tot)}</span></span></div>'
       f'<div class="sides">{sides}<button class="share" data-share="{s["num"]}" aria-label="Link zu diesem Set teilen">{ICON_SHARE}<span>SHARE</span></button></div></div>'
       f'<div class="tl-wrap"><div class="tl-inner">{tl}</div></div></section>')
 sets_html="".join(set_html(i,x) for i,x in enumerate(data))
@@ -133,7 +141,7 @@ tpl=open(os.path.join(ROOT,"tools","mixtapes.template.html"),encoding="utf-8").r
 js=json.dumps(data,ensure_ascii=False).replace("</","<\\/")
 covers=[x["cover"] for x in data if x["cover"]]
 hero=(covers[0].replace(".webp","_band.webp") if covers else "img/kingali_fuchsbau.webp")
-out=tpl.replace("{{OGIMG}}",covers[0] if covers else "img/kingali_fuchsbau.webp").replace("{{HERO}}",hero).replace("{{HEROCLASS}}","is-blur" if covers else "").replace("{{NIGHTS}}",f"{len(sets)} NIGHT"+("S" if len(sets)!=1 else "")).replace("{{DATA}}",js).replace("{{COUNT}}",str(len(sets))).replace("{{SETSHTML}}",sets_html).replace("{{JSONLD}}",jsonld).replace("{{VENUE}}",('<section class="venue" aria-label="Fuchsbau"><b>RECORDED AT</b><span class="where">FUCHSBAU · PLANUFER <span class="num">96</span> · KREUZBERG</span>'+"".join(f'<a href="{u}" target="_blank" rel="noopener">{l}</a>' for l,u in FUCHSBAU_LINKS)+"</section>") if FUCHSBAU_LINKS else "").replace("{{KINGALI}}",foot_links("KINGALI",KINGALI_LINKS)).replace("{{BOOKING}}",f'<b>BOOKING</b><a class="num" href="mailto:{BOOKING}">{BOOKING}</a>' if BOOKING else "")
+out=tpl.replace("{{OGIMG}}",covers[0] if covers else "img/kingali_fuchsbau.webp").replace("{{HERO}}",hero).replace("{{HEROCLASS}}","is-blur" if covers else "").replace("{{NIGHTS}}",f"{len(sets)} NIGHT"+("S" if len(sets)!=1 else "")).replace("{{DATA}}",js).replace("{{COUNT}}",str(len(sets))).replace("{{SETSHTML}}",sets_html).replace("{{JSONLD}}",jsonld).replace("{{FX}}",fx_html()).replace("{{FXJS}}",json.dumps(fx_html())).replace("{{KINGALI}}",foot_links("KINGALI",KINGALI_LINKS)).replace("{{BOOKING}}",f'<b>BOOKING</b><a class="num" href="mailto:{BOOKING}">{BOOKING}</a>' if BOOKING else "")
 open(os.path.join(ROOT,"index.html"),"w",encoding="utf-8").write(out)
 # Alte Adresse /mixtapes.html leitet auf die Startseite weiter (Anker #set-NN bleibt erhalten)
 open(os.path.join(ROOT,"mixtapes.html"),"w",encoding="utf-8").write('''<!DOCTYPE html>
