@@ -52,10 +52,72 @@ for num in sorted(sets,reverse=True):
     data.append({"cover":COVERS.get(num),"num":num,"day":DAYS[d.weekday()],"date":d.strftime("%d.%m.%y"),
       "sides":[{"side":"AB"[i] if len(s["parts"])>1 else "A","src":AUDIO_BASE+p["file"].replace(" ","%20").replace("(","%28").replace(")","%29"),
         "dur":round(p["dur"]),"tracks":[[secs(t),n] for t,n in p["tracks"]]} for i,p in enumerate(s["parts"])]})
+SITE="https://kingali.de/"
+ICON_PLAY='<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9.5-5.5z"/></svg>'
+ICON_SHARE='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2M5 5l3-3 3 3M3 8v5.5h10V8"/></svg>'
+def ln(x): return f"{x//3600}:{x%3600//60:02d} h" if x>=3600 else f"{round(x/60)} min"
+def fm(x):
+    h,m,sec=x//3600,x%3600//60,x%60
+    return f"{h}:{m:02d}:{sec:02d}" if h else f"{m}:{sec:02d}"
+def iso(x): return f"PT{x//3600}H{x%3600//60}M{x%60}S"
+e=html.escape
+# Gleiche Markup wie das JS rendert, aber schon im HTML (für Suchmaschinen und KI-Crawler ohne JavaScript)
+def set_html(si,s):
+    tot=sum(d["dur"] for d in s["sides"]); multi=len(s["sides"])>1
+    sides="".join(f'<button class="side" data-s="{si}" data-d="{di}" aria-label="Set {s["num"]} Side {d["side"]} abspielen"><span class="side-ic">{ICON_PLAY}</span><span class="side-l">SIDE {d["side"]}</span><span class="num">{ln(d["dur"])}</span></button>' for di,d in enumerate(s["sides"]))
+    if any(d["tracks"] for d in s["sides"]):
+        li=""
+        for di,d in enumerate(s["sides"]):
+            if d["tracks"]:
+                li+=(f'<li class="tl-side">SIDE {d["side"]}</li>' if multi else "")+"".join(f'<li data-d="{di}" data-t="{ti}"><button data-s="{si}" data-d="{di}" data-at="{t}"><span class="t">{fm(t)}</span><span>{e(n)}</span></button></li>' for ti,(t,n) in enumerate(d["tracks"]))
+            else: li+=f'<li class="tl-side">SIDE {d["side"]}</li><li class="tl-empty">Tracklist folgt.</li>'
+        tl=f'<ol class="tl">{li}</ol>'
+    else: tl='<p class="tl-none">Für diese Nacht gibt es keine Tracklist.</p>'
+    cov=f'<div class="cover"><img src="{s["cover"]}" alt="Flyer {s["day"]} {s["date"]}"></div>' if s["cover"] else f'<div class="set-no">{s["num"]}</div>'
+    return (f'<section class="set" id="set-{s["num"]}" data-i="{si}"><div class="set-row{" has-cover" if s["cover"] else ""}">{cov}'
+      f'<div><h2 class="set-date">{s["day"]} {s["date"]}</h2><span class="set-sub">NR {s["num"]} · FUCHSBAU · <span class="num">{ln(tot)}</span></span></div>'
+      f'<div class="sides">{sides}<button class="share" data-share="{s["num"]}" aria-label="Link zu diesem Set teilen">{ICON_SHARE}<span>SHARE</span></button></div></div>'
+      f'<div class="tl-wrap"><div class="tl-inner">{tl}</div></div></section>')
+sets_html="".join(set_html(i,x) for i,x in enumerate(data))
+ARTIST={"@type":"Person","name":"DJ KINGALI","url":SITE}
+def split(n):
+    a,_,t=n.partition(" - ")
+    return ({"@type":"MusicRecording","name":t,"byArtist":{"@type":"MusicGroup","name":a}} if t else {"@type":"MusicRecording","name":n})
+graph=[{"@type":"CollectionPage","@id":SITE+"mixtapes.html","url":SITE+"mixtapes.html","name":"DJ KINGALI · Mixtapes Fuchsbau","inLanguage":"de",
+        "description":"Live aufgenommene DJ-Sets von DJ KINGALI aus dem Fuchsbau in Berlin, mit Tracklist. House, Minimal, Tech House, Dub Techno.",
+        "author":ARTIST,"hasPart":[{"@id":SITE+"mixtapes.html#set-"+x["num"]} for x in data]}]
+for x,s in zip(data,[sets[n] for n in sorted(sets,reverse=True)]):
+    tracks=[t for d in x["sides"] for t in d["tracks"]]
+    graph.append({"@type":"MusicPlaylist","@id":SITE+"mixtapes.html#set-"+x["num"],"url":SITE+"mixtapes.html#set-"+x["num"],
+      "name":f"DJ KINGALI live im Fuchsbau Berlin, {x['date']}","dateCreated":s["date"],"byArtist":ARTIST,"genre":["House","Minimal","Tech House","Dub Techno"],
+      "image":SITE+x["cover"] if x["cover"] else None,"numTracks":len(tracks),
+      "duration":iso(sum(d["dur"] for d in x["sides"])),
+      "track":[dict(split(n),position=i+1) for i,(t,n) in enumerate(tracks)],
+      "audio":[{"@type":"AudioObject","name":f"Side {d['side']}","contentUrl":d["src"],"encodingFormat":"audio/mpeg","duration":iso(d["dur"])} for d in x["sides"]],
+      "recordedAt":{"@type":"MusicEvent","name":"DJ KINGALI im Fuchsbau","startDate":s["date"],"performer":ARTIST,
+        "location":{"@type":"Place","name":"Fuchsbau","address":{"@type":"PostalAddress","addressLocality":"Berlin","addressCountry":"DE"}}}})
+jsonld=json.dumps({"@context":"https://schema.org","@graph":[{k:v for k,v in g.items() if v is not None} for g in graph]},ensure_ascii=False).replace("</","<\\/")
+# sitemap + llms.txt
+today=datetime.date.today().isoformat()
+open(os.path.join(ROOT,"sitemap.xml"),"w").write(f'''<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>{SITE}</loc><lastmod>{today}</lastmod></url>
+  <url><loc>{SITE}mixtapes.html</loc><lastmod>{today}</lastmod></url>
+</urlset>
+''')
+L=["# DJ KINGALI","","> DJ aus Berlin. Legt seit rund 30 Jahren auf: House, Minimal, Tech House, Techno und Dub Techno, geprägt von der Berliner Clubkultur 2005 bis 2015. Zweites Projekt: AJAYFIZ & VIVA BAKER (Hip-Hop auf Vinyl, 90er bis heute).","",
+   "## Seiten","",f"- [Startseite]({SITE}): Bio, nächste Termine, beide DJ-Projekte",f"- [Mixtapes Fuchsbau]({SITE}mixtapes.html): live aufgenommene Sets aus dem Fuchsbau in Berlin, zum Anhören im Browser, mit Tracklist","","## Mixtapes",""]
+for x in data:
+    L.append(f"### {x['day']} {x['date']} · Fuchsbau Berlin · {ln(sum(d['dur'] for d in x['sides']))}"); L.append(f"Link: {SITE}mixtapes.html#set-{x['num']}"); L.append("")
+    for d in x["sides"]:
+        L.append(f"Side {d['side']} ({ln(d['dur'])}):")
+        L+= [f"- {fm(t)} {n}" for t,n in d["tracks"]] or ["- Tracklist folgt"]
+        L.append("")
+open(os.path.join(ROOT,"llms.txt"),"w",encoding="utf-8").write("\n".join(L))
 tpl=open(os.path.join(ROOT,"tools","mixtapes.template.html"),encoding="utf-8").read()
 js=json.dumps(data,ensure_ascii=False).replace("</","<\\/")
 covers=[x["cover"] for x in data if x["cover"]]
 hero=(covers[0].replace(".webp","_band.webp") if covers else "img/kingali_fuchsbau.webp")
-out=tpl.replace("{{OGIMG}}",covers[0] if covers else "img/kingali_fuchsbau.webp").replace("{{HERO}}",hero).replace("{{HEROCLASS}}","is-blur" if covers else "").replace("{{NIGHTS}}",f"{len(sets)} NIGHT"+("S" if len(sets)!=1 else "")).replace("{{DATA}}",js).replace("{{COUNT}}",str(len(sets)))
+out=tpl.replace("{{OGIMG}}",covers[0] if covers else "img/kingali_fuchsbau.webp").replace("{{HERO}}",hero).replace("{{HEROCLASS}}","is-blur" if covers else "").replace("{{NIGHTS}}",f"{len(sets)} NIGHT"+("S" if len(sets)!=1 else "")).replace("{{DATA}}",js).replace("{{COUNT}}",str(len(sets))).replace("{{SETSHTML}}",sets_html).replace("{{JSONLD}}",jsonld)
 open(os.path.join(ROOT,"mixtapes.html"),"w",encoding="utf-8").write(out)
 print(f"mixtapes.html: {len(sets)} Abende, {sum(len(s['parts']) for s in sets.values())} Dateien")

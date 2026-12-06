@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>DJ KINGALI · Mixtapes Fuchsbau</title>
-  <meta name="description" content="DJ KINGALI · Mixtapes aus dem Fuchsbau · Berlin">
+  <title>DJ KINGALI · Mixtapes live aus dem Fuchsbau Berlin</title>
+  <meta name="description" content="Live aufgenommene DJ-Sets von DJ KINGALI aus dem Fuchsbau in Berlin. House, Minimal, Tech House und Dub Techno, direkt im Browser anhören, mit kompletter Tracklist.">
+  <link rel="canonical" href="https://kingali.de/mixtapes.html">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="DJ KINGALI">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,10 +15,17 @@
   <meta name="theme-color" content="#06060f">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="img/hero_kingali.webp">
-  <meta property="og:title" content="DJ KINGALI · Mixtapes Fuchsbau">
-  <meta property="og:description" content="Sets aus dem Fuchsbau, Berlin">
+  <meta property="og:type" content="music.playlist">
+  <meta property="og:site_name" content="DJ KINGALI">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:url" content="https://kingali.de/mixtapes.html">
+  <meta property="og:title" content="DJ KINGALI · Mixtapes live aus dem Fuchsbau Berlin">
+  <meta property="og:description" content="Live-Sets aus dem Fuchsbau in Berlin. House, Minimal, Dub Techno, mit Tracklist.">
   <meta property="og:image" content="https://kingali.de/{{OGIMG}}">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DJ KINGALI · Mixtapes live aus dem Fuchsbau Berlin">
+  <meta name="twitter:image" content="https://kingali.de/{{OGIMG}}">
+  <script type="application/ld+json">{{JSONLD}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
@@ -65,7 +75,7 @@
     .set-no { font-size:clamp(2.2rem,6.5vw,4.4rem); line-height:.8; color:transparent; -webkit-text-stroke:1px rgba(85,102,255,.55);
       transition:color .4s var(--ease), -webkit-text-stroke-color .4s; }
     .set.is-active .set-no { color:var(--accent); -webkit-text-stroke-color:var(--accent); text-shadow:0 0 28px rgba(85,102,255,.55); }
-    .set-date { font-size:clamp(1.15rem,3.4vw,1.9rem); line-height:1; letter-spacing:.03em; color:#e4e9ff; }
+    .set-date { font-weight:400; font-size:clamp(1.15rem,3.4vw,1.9rem); line-height:1; letter-spacing:.03em; color:#e4e9ff; }
     .set-sub { display:block; margin-top:.45rem; font-size:clamp(.58rem,1.5vw,.68rem); letter-spacing:.26em; color:var(--dim); }
     .sides { display:flex; flex-wrap:wrap; gap:.5rem; }
     .side { display:inline-flex; align-items:center; gap:.6rem; height:2.6rem; padding:0 .95rem 0 .4rem; border-radius:999px;
@@ -205,7 +215,7 @@
 
   <main>
     <div class="meta"><span>{{NIGHTS}} · RECORDED LIVE</span><span>HOUSE · MINIMAL · DUB TECHNO</span></div>
-    <div id="sets"></div>
+    <div id="sets">{{SETSHTML}}</div>
   </main>
 
   <div class="deck" id="deck" aria-label="Player">
@@ -260,11 +270,11 @@ const esc = t => t.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','
 let cur = null; // {set, side}
 
 // render list
-$('sets').innerHTML = SETS.map((s, si) => `
+if (!$('sets').children.length) $('sets').innerHTML = SETS.map((s, si) => `
   <section class="set" id="set-${s.num}" data-i="${si}">
     <div class="set-row${s.cover ? ' has-cover' : ''}">
       ${s.cover ? `<div class="cover"><img src="${s.cover}" alt="Flyer ${s.day} ${s.date}"></div>` : `<div class="set-no">${s.num}</div>`}
-      <div><div class="set-date">${s.day} ${s.date}</div>
+      <div><h2 class="set-date">${s.day} ${s.date}</h2>
         <span class="set-sub">NR ${s.num} · FUCHSBAU · <span class="num">${len(s.sides.reduce((a,b)=>a+b.dur,0))}</span></span></div>
       <div class="sides">${s.sides.map((d, di) => `
         <button class="side" data-s="${si}" data-d="${di}" aria-label="Set ${s.num} Side ${d.side} abspielen">
