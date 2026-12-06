@@ -140,6 +140,7 @@
     .tl li.now button::after { content:""; flex:0 0 6px; height:6px; margin-top:.5rem; border-radius:50%; background:var(--accent);
       box-shadow:0 0 10px var(--accent); animation:pulse 1.6s ease-in-out infinite; }
     .tl-side { column-span:all; font-family:"AHDN"; font-size:.6rem; letter-spacing:.28em; color:var(--dim); padding:.6rem 0 .4rem; }
+    .tl-empty { color:var(--dim); padding:.32rem 0; }
     .tl-none { padding:0 0 1.6rem clamp(4rem,11.5vw,8rem); font-family:"Barlow"; font-size:.9rem; color:var(--dim); }
     @keyframes pulse { 50% { opacity:.35; } }
 
@@ -185,7 +186,8 @@
       .deck-art { width:2.6rem; height:2.6rem; }
       .sides { grid-column:1 / -1; }
       .tl { padding-left:0; columns:1; }
-      .tl-none { padding-left:0; }
+      .tl-empty { color:var(--dim); padding:.32rem 0; }
+    .tl-none { padding-left:0; }
       .deck { gap:.8rem; padding:.75rem .9rem .75rem .75rem; border-radius:16px; }
       .skip { display:none; }
       .play { width:3rem; height:3rem; }
@@ -273,7 +275,7 @@ $('sets').innerHTML = SETS.map((s, si) => `
     <div class="tl-wrap"><div class="tl-inner">${
       s.sides.some(d => d.tracks.length)
         ? `<ol class="tl">${s.sides.map((d, di) => d.tracks.length ? (s.sides.length > 1 ? `<li class="tl-side">SIDE ${d.side}</li>` : '') +
-            d.tracks.map((t, ti) => `<li data-d="${di}" data-t="${ti}"><button data-s="${si}" data-d="${di}" data-at="${t[0]}"><span class="t">${fmt(t[0])}</span><span>${esc(t[1])}</span></button></li>`).join('') : '').join('')}</ol>`
+            d.tracks.map((t, ti) => `<li data-d="${di}" data-t="${ti}"><button data-s="${si}" data-d="${di}" data-at="${t[0]}"><span class="t">${fmt(t[0])}</span><span>${esc(t[1])}</span></button></li>`).join('') : `<li class="tl-side">SIDE ${d.side}</li><li class="tl-empty">Tracklist folgt.</li>`).join('')}</ol>`
         : `<p class="tl-none">Für diese Nacht gibt es keine Tracklist.</p>`
     }</div></div>
   </section>`).join('');
@@ -289,7 +291,7 @@ function load(si, di, at) {
   const s = SETS[si], d = s.sides[di];
   if (!cur || cur.s !== si || cur.d !== di) {
     if (cur) localStorage.setItem(key(SETS[cur.s].sides[cur.d]), audio.currentTime);
-    cur = { s:si, d:di };
+    cur = { s:si, d:di }; lastTi = null;
     audio.src = d.src;
     const saved = +localStorage.getItem(key(d)) || 0;
     audio.currentTime = at ?? (saved > 5 && saved < d.dur - 10 ? saved : 0);
