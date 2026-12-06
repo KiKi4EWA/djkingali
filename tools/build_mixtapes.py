@@ -13,11 +13,11 @@ PUBLISH = {"09"}
 # Cover pro Abend (Flyer), als WebP in img/
 COVERS = {"09": "img/cover_09.webp"}
 # Kanäle vom Fuchsbau im Footer: (Label, URL). Leer = nicht anzeigen.
-FUCHSBAU_LINKS = []
+FUCHSBAU_LINKS = [("WEBSITE","https://fuchsbaukreuzberg.de/"),("INSTAGRAM","https://www.instagram.com/fuchsbau_kreuzberg_berlin/"),("FACEBOOK","https://www.facebook.com/fuchsbaukreuzberg/")]
 # Kanäle von DJ KINGALI im Footer: (Label, URL). Leer = nicht anzeigen.
-KINGALI_LINKS = []
+KINGALI_LINKS = [("INSTAGRAM","https://www.instagram.com/mil_dolores_pequenos/"),("SOUNDCLOUD","https://soundcloud.com/daniel-matysiak"),("LABEL","https://4spur-records.de/")]
 # Booking-Adresse für Footer und schema.org. Leer = nicht anzeigen.
-BOOKING = ""
+BOOKING = "booking@kingali.de"
 def foot_links(name,links):
     return (f"<b>{name}</b>"+"".join(f'<a href="{u}" target="_blank" rel="noopener">{l}</a>' for l,u in links)) if links else ""
 DAYS = ["MON","TUE","WED","THU","FRI","SAT","SUN"]
@@ -93,6 +93,7 @@ sets_html="".join(set_html(i,x) for i,x in enumerate(data))
 ARTIST={"@type":"Person","@id":SITE+"#kingali","name":"DJ KINGALI","url":SITE}
 PERSON=dict(ARTIST,jobTitle="DJ",homeLocation={"@type":"Place","name":"Berlin"},knowsAbout=["House","Minimal","Tech House","Techno","Dub Techno"],
   **({"email":BOOKING,"contactPoint":{"@type":"ContactPoint","contactType":"Booking","email":BOOKING}} if BOOKING else {}),
+  sameAs=[u for _,u in KINGALI_LINKS],
   description="DJ aus Berlin, legt seit rund 30 Jahren auf. House, Minimal, Tech House, Techno und Dub Techno, geprägt von der Berliner Clubkultur 2005 bis 2015.")
 def split(n):
     a,_,t=n.partition(" - ")

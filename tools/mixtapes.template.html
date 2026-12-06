@@ -59,13 +59,16 @@
     .hero h1 span { display:block; font-size:.2em; letter-spacing:.32em; margin-top:.9em; color:var(--text); opacity:.7; mix-blend-mode:normal; }
 
     main { max-width:980px; margin:0 auto; padding:0 clamp(1rem,4vw,2.5rem); }
-    .foot { --gut:clamp(1rem,4vw,2.5rem); width:calc(100% - 2*var(--gut)); max-width:calc(980px - 2*var(--gut)); margin:4rem auto 0; padding:1.4rem 0 0; display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
-      border-top:1px solid var(--line); font-size:.62rem; letter-spacing:.26em; color:var(--dim); }
-    .foot nav { display:flex; gap:1.6rem; flex-wrap:wrap; }
+    .foot { --gut:clamp(1rem,4vw,2.5rem); width:calc(100% - 2*var(--gut)); max-width:calc(980px - 2*var(--gut)); margin:4rem auto 0; padding:1.6rem 0 0;
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr)); gap:1.6rem 2rem; border-top:1px solid var(--line);
+      font-size:.62rem; letter-spacing:.26em; color:var(--dim); }
+    .foot nav { display:flex; flex-wrap:wrap; gap:.55rem 1.3rem; align-content:start; }
+    .foot nav:empty { display:none; }
+    .foot nav b { flex-basis:100%; font-weight:400; font-size:.55rem; color:rgba(200,212,255,.28); }
     .foot a { color:inherit; text-decoration:none; transition:color .2s var(--ease); }
     .foot a:hover { color:#fff; }
-    .foot nav:empty { display:none; }
-    .foot nav b { font-weight:400; color:rgba(200,212,255,.28); }
+    .foot a.num { font-size:.82rem; letter-spacing:.02em; }
+    .foot .legal { justify-content:flex-end; align-self:end; }
     .meta { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; padding:1.6rem 0 2.2rem;
       font-size:clamp(.6rem,1.6vw,.72rem); letter-spacing:.28em; color:var(--dim); }
 
@@ -232,7 +235,7 @@
     <nav aria-label="DJ KINGALI">{{KINGALI}}</nav>
     <nav aria-label="Fuchsbau">{{FUCHSBAU}}</nav>
     <nav aria-label="Booking">{{BOOKING}}</nav>
-    <nav aria-label="Rechtliches"><a href="impressum.html">IMPRESSUM</a><a href="datenschutz.html">DATENSCHUTZ</a></nav>
+    <nav class="legal" aria-label="Rechtliches"><a href="impressum.html">IMPRESSUM</a><a href="datenschutz.html">DATENSCHUTZ</a></nav>
   </footer>
 
   <div class="deck" id="deck" aria-label="Player">
