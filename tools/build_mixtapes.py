@@ -17,7 +17,7 @@ FUCHSBAU_LINKS = [("WEBSITE","https://fuchsbaukreuzberg.de/"),("INSTAGRAM","http
 # Kanäle von DJ KINGALI im Footer: (Label, URL). Leer = nicht anzeigen.
 KINGALI_LINKS = [("INSTAGRAM","https://www.instagram.com/mil_dolores_pequenos/"),("SOUNDCLOUD","https://soundcloud.com/daniel-matysiak"),("LABEL","https://4spur-records.de/")]
 # Booking-Adresse für Footer und schema.org. Leer = nicht anzeigen.
-BOOKING = "booking@kingali.de"
+BOOKING = "hallo@danielmatysiak.de"
 
 FX_ICONS={"WEBSITE":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>',
  "INSTAGRAM":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg>',

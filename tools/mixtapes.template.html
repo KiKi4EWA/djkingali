@@ -424,6 +424,21 @@ audio.addEventListener('timeupdate', () => {
   }
   if (Math.floor(t) % 10 === 0) localStorage.setItem(key(d), t);
 });
+// Play-Zähler: zählt eine Side, sobald sie in diesem Seitenaufruf 30 s lief. Keine Cookies, keine IDs.
+const STATS = 'https://kingali-stats.dmatysiak030.workers.dev/hit';
+const counted = new Set(); let heard = 0, lastT = null, lastKey = null;
+audio.addEventListener('timeupdate', () => {
+  if (!cur || audio.paused) { lastT = null; return; }
+  const s = SETS[cur.s], d = s.sides[cur.d], k = s.num + d.side;
+  if (k !== lastKey) { lastKey = k; heard = 0; lastT = null; }
+  const t = audio.currentTime;
+  if (lastT != null && t > lastT && t - lastT < 2) heard += t - lastT;
+  lastT = t;
+  if (heard >= 30 && !counted.has(k)) {
+    counted.add(k);
+    fetch(STATS, { method:'POST', body:JSON.stringify({ set:s.num, side:d.side }), keepalive:true }).catch(() => {});
+  }
+});
 audio.addEventListener('ended', () => { const s = SETS[cur.s]; localStorage.removeItem(key(s.sides[cur.d])); if (cur.d + 1 < s.sides.length) load(cur.s, cur.d + 1, 0); });
 
 // timeline scrub

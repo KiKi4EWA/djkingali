@@ -1,0 +1,7 @@
+{
+  "name": "kingali-stats",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "kv_namespaces": [{ "binding": "PLAYS", "id": "290cdf3a799d4494b0b378b2010a1906" }]
+}
