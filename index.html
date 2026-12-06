@@ -122,11 +122,11 @@
       font-size:.62rem; letter-spacing:.22em; transition:transform .15s var(--ease); }
     .sh-link button:active { transform:scale(.96); }
     .sh-link b { font-weight:400; }
-    .sh-nets { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--line); }
+    .sh-nets { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; border-top:1px solid var(--line); }
     .sh-nets a, .sh-nets button { display:flex; justify-content:space-between; align-items:center; padding:1rem .2rem; text-decoration:none; color:var(--text);
       font-size:.72rem; letter-spacing:.24em; border-bottom:1px solid var(--line); transition:color .2s, padding .3s var(--ease); }
-    .sh-nets > :nth-child(odd) { padding-right:1rem; border-right:1px solid var(--line); }
-    .sh-nets > :nth-child(even) { padding-left:1rem; }
+    .sh-nets > :not([hidden]) ~ :not([hidden]) { border-left:1px solid var(--line); padding-left:1rem; }
+    .sh-nets > :not([hidden]) { padding-right:1rem; }
     .sh-nets a:hover, .sh-nets button:hover { color:#fff; }
     .sh-nets i { font-style:normal; color:var(--accent); transition:transform .3s var(--ease); }
     .sh-nets a:hover i { transform:translate(2px,-2px); }
@@ -241,19 +241,16 @@
       </div>
       <div class="sh-link"><span class="num" id="shUrl"></span><button id="shCopy"><b>KOPIEREN</b></button></div>
       <nav class="sh-nets">
-        <a data-net="whatsapp" target="_blank" rel="noopener">WHATSAPP <i>↗</i></a>
-        <a data-net="telegram" target="_blank" rel="noopener">TELEGRAM <i>↗</i></a>
-        <a data-net="mail">MAIL <i>↗</i></a>
-        <a data-net="facebook" target="_blank" rel="noopener">FACEBOOK <i>↗</i></a>
-        <a data-net="x" target="_blank" rel="noopener">X <i>↗</i></a>
-        <button id="shMore" hidden>MEHR <i>···</i></button>
+        <a id="shMsg" hidden>MESSENGER <i>↗</i></a>
+        <button id="shDrop" hidden>AIRDROP <i>↗</i></button>
+        <a id="shSave" download>SPEICHERN <i>↓</i></a>
       </nav>
     </div>
   </dialog>
   <audio id="audio" preload="none"></audio>
 
 <script>
-const SETS = [{"cover": "img/cover_09.webp", "num": "09", "day": "FRI", "date": "04.12.26", "sides": [{"side": "A", "src": "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/09a%202026-12-04%20DJ%20KINGALI%20-%20Fuchsbau%20%28Teil%201%29%20%28Edit%29.mp3", "dur": 10677, "tracks": [[0, "Herbert - Close To Me"], [31, "Jona - Smart Catz Vs. Dumb Dogs (Original Mix)"], [166, "Katalyst 5 - 2 Luvrs (Rise Ashen 4:20 remix)"], [260, "Westbam - YNTD"], [431, "6161980_301_Original_Mix"], [739, "Aquarius Heaven - Cant Buy Love (feat. Dani Sicilianos)"], [805, "Christian Burkhardt - Ovaco"], [995, "Brian Cares - Animal"], [1539, "Der Dritte Raum - Sieben (Neal White Rmx)"], [1665, "DOP - Zero Zero"], [1887, "DOP - The Riot FEAT. Noze"], [2137, "Dreadzone - Iron Shirt"], [2309, "Hot Chip - Boy From School (Erol Alkan's Extended Rework)"], [2702, "Siopis - Really Love Ya"], [2986, "Brian Cares - Hey DJ (Brians Recordskip Grid Edit Remix)"], [3164, "Audio Werner - Dba"], [3543, "Extrawelt - Lost In Willaura"], [3717, "Marko Fürstenberg - Espenhain (Sgi_s Remix)"], [3932, "Kollektiv Turmstrasse - Blutsbrüder (Original Mix)"], [4382, "I'm Lonely DUB"], [4648, "Audio Werner - Bakshi"], [4850, "Audio Werner - Flatfunk"], [5262, "Gianni Vitiello - Hiccup (AKA AKA Remix)"], [5419, "Redshape - It's In Rain"], [5590, "ANTONELLI ELECTR - Automatic Music (clubtrack)"], [5878, "dOP - Stock Option"], [6017, "Acid Pauli - Nymbiotic"], [6357, "Nicolas Jaar - Russian Dolls"], [6730, "BRENT FAIYAZ -FUCK THE WORLD"], [6828, "6563506_Stole_the_Night_Midland_Remix"], [7131, "Midland - Bring Joy (Radio Slaves Joy and Pain Remix)"], [7585, "GIANNI VITIELLO - tba NEW"], [7775, "GIANNI VITIELLO - tipsy"], [7926, "GIANNI VITIELLO - so many miles"], [8047, "Kuar (Henrik Schwarz Remix)"], [8184, "Moloko - Sing it back (Herbert's Tasteful Dub)"], [8249, "Three 6 Mafia - Sippin On Some Syrup"], [8386, "Extrawelt - Soopertrack"], [8799, "Claude Vonstroke - Who's Afraid of Detroit?"], [8921, "Etienne Jaumet - La visite"], [9304, "Dr.alban - dr.alban - no coke"], [9355, "Urulu - No Need - Original Mix"], [9557, "Simian Mobile Disco - I Believe (Switch Remix)"], [9812, "bonde do role - Melo do Tabaco (radioclit rmx)"], [10049, "Kollektiv Turmstrasse - Wagnis"], [10108, "Only Freak - Cant Get Away (Solid Groove Remix)"], [10279, "Ian Simmonds - The Esel (Dave Aju Remix)"]]}, {"side": "B", "src": "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/09b%202026-12-04%20DJ%20KINGALI%20-%20Fuchsbau%20%28Teil%202%29%20%28Edit%29.mp3", "dur": 2923, "tracks": [[0, "Ian Simmonds - The Esel (Dave Aju Remix)"], [229, "Moderat - Bad Kingdom (DJ Koze Remix)"], [448, "Sbtrkt - Hold On"], [584, "Hot Chip - Hold On (Kollektiv Turmstrasse Remix)"], [768, "Alexi Delano And Xpansul - El Sirte De Oros"], [1309, "Butane - Into The Abyss (Original Mix)"], [1477, "Death From Above 1979 - Sexy Results (MSTRKRFT Edition)"], [1660, "OKOKOK_King Von"], [1763, "DJ Koze - Lets S Love"], [1964, "Moloko - Sing it back (Herbert's Tasteful Dub)"], [2209, "Trentemoller - Always Something Better (Trentemoller Remix)"], [2507, "Trentemøller - Miss you (trentemoller remix radio edit)"], [2693, "Trentemøller - Miss you (original version radio edit)"]]}]}];
+const SETS = [{"cover": "img/cover_09.webp", "save": "img/cover_09.jpg", "num": "09", "day": "FRI", "date": "04.12.26", "sides": [{"side": "A", "src": "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/09a%202026-12-04%20DJ%20KINGALI%20-%20Fuchsbau%20%28Teil%201%29%20%28Edit%29.mp3", "dur": 10677, "tracks": [[0, "Herbert - Close To Me"], [31, "Jona - Smart Catz Vs. Dumb Dogs (Original Mix)"], [166, "Katalyst 5 - 2 Luvrs (Rise Ashen 4:20 remix)"], [260, "Westbam - YNTD"], [431, "6161980_301_Original_Mix"], [739, "Aquarius Heaven - Cant Buy Love (feat. Dani Sicilianos)"], [805, "Christian Burkhardt - Ovaco"], [995, "Brian Cares - Animal"], [1539, "Der Dritte Raum - Sieben (Neal White Rmx)"], [1665, "DOP - Zero Zero"], [1887, "DOP - The Riot FEAT. Noze"], [2137, "Dreadzone - Iron Shirt"], [2309, "Hot Chip - Boy From School (Erol Alkan's Extended Rework)"], [2702, "Siopis - Really Love Ya"], [2986, "Brian Cares - Hey DJ (Brians Recordskip Grid Edit Remix)"], [3164, "Audio Werner - Dba"], [3543, "Extrawelt - Lost In Willaura"], [3717, "Marko Fürstenberg - Espenhain (Sgi_s Remix)"], [3932, "Kollektiv Turmstrasse - Blutsbrüder (Original Mix)"], [4382, "I'm Lonely DUB"], [4648, "Audio Werner - Bakshi"], [4850, "Audio Werner - Flatfunk"], [5262, "Gianni Vitiello - Hiccup (AKA AKA Remix)"], [5419, "Redshape - It's In Rain"], [5590, "ANTONELLI ELECTR - Automatic Music (clubtrack)"], [5878, "dOP - Stock Option"], [6017, "Acid Pauli - Nymbiotic"], [6357, "Nicolas Jaar - Russian Dolls"], [6730, "BRENT FAIYAZ -FUCK THE WORLD"], [6828, "6563506_Stole_the_Night_Midland_Remix"], [7131, "Midland - Bring Joy (Radio Slaves Joy and Pain Remix)"], [7585, "GIANNI VITIELLO - tba NEW"], [7775, "GIANNI VITIELLO - tipsy"], [7926, "GIANNI VITIELLO - so many miles"], [8047, "Kuar (Henrik Schwarz Remix)"], [8184, "Moloko - Sing it back (Herbert's Tasteful Dub)"], [8249, "Three 6 Mafia - Sippin On Some Syrup"], [8386, "Extrawelt - Soopertrack"], [8799, "Claude Vonstroke - Who's Afraid of Detroit?"], [8921, "Etienne Jaumet - La visite"], [9304, "Dr.alban - dr.alban - no coke"], [9355, "Urulu - No Need - Original Mix"], [9557, "Simian Mobile Disco - I Believe (Switch Remix)"], [9812, "bonde do role - Melo do Tabaco (radioclit rmx)"], [10049, "Kollektiv Turmstrasse - Wagnis"], [10108, "Only Freak - Cant Get Away (Solid Groove Remix)"], [10279, "Ian Simmonds - The Esel (Dave Aju Remix)"]]}, {"side": "B", "src": "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/09b%202026-12-04%20DJ%20KINGALI%20-%20Fuchsbau%20%28Teil%202%29%20%28Edit%29.mp3", "dur": 2923, "tracks": [[0, "Ian Simmonds - The Esel (Dave Aju Remix)"], [229, "Moderat - Bad Kingdom (DJ Koze Remix)"], [448, "Sbtrkt - Hold On"], [584, "Hot Chip - Hold On (Kollektiv Turmstrasse Remix)"], [768, "Alexi Delano And Xpansul - El Sirte De Oros"], [1309, "Butane - Into The Abyss (Original Mix)"], [1477, "Death From Above 1979 - Sexy Results (MSTRKRFT Edition)"], [1660, "OKOKOK_King Von"], [1763, "DJ Koze - Lets S Love"], [1964, "Moloko - Sing it back (Herbert's Tasteful Dub)"], [2209, "Trentemoller - Always Something Better (Trentemoller Remix)"], [2507, "Trentemøller - Miss you (trentemoller remix radio edit)"], [2693, "Trentemøller - Miss you (original version radio edit)"]]}]}];
 const $ = id => document.getElementById(id);
 const audio = $('audio'), deck = $('deck');
 const ICON = {
@@ -399,16 +396,14 @@ document.addEventListener('click', e => {
   $('shSub').textContent = `NR ${s.num} · FUCHSBAU · ` ;
   $('shLen').textContent = len(s.sides.reduce((a,b)=>a+b.dur,0));
   $('shUrl').textContent = shareUrl.replace(/^https?:\/\//, '');
-  const u = encodeURIComponent(shareUrl), tx = encodeURIComponent(shareText);
-  const links = {
-    whatsapp:`https://wa.me/?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`,
-    telegram:`https://t.me/share/url?url=${u}&text=${tx}`,
-    mail:`mailto:?subject=${encodeURIComponent('DJ KINGALI · Fuchsbau ' + s.date)}&body=${encodeURIComponent(shareText + '\n' + shareUrl)}`,
-    facebook:`https://www.facebook.com/sharer/sharer.php?u=${u}`,
-    x:`https://x.com/intent/post?text=${tx}&url=${u}`
-  };
-  sheet.querySelectorAll('[data-net]').forEach(a => a.href = links[a.dataset.net]);
-  $('shMore').hidden = !navigator.share;
+  // Messenger nur auf Handys (öffnet die App), AirDrop über das System-Teilen (iPhone, iPad, Safari auf dem Mac)
+  const mobile = matchMedia('(pointer:coarse)').matches;
+  $('shMsg').hidden = !mobile;
+  $('shMsg').href = `fb-messenger://share/?link=${encodeURIComponent(shareUrl)}`;
+  $('shDrop').hidden = !navigator.share;
+  // Speichern: Flyer als JPG laden (z. B. für die Story)
+  $('shSave').href = s.save || s.cover || 'img/kingali_fuchsbau.webp';
+  $('shSave').download = `DJ KINGALI Fuchsbau ${s.date}.jpg`;
   $('shCopy').querySelector('b').textContent = 'KOPIEREN';
   sheet.showModal();
 }, true);
@@ -422,7 +417,7 @@ async function copyUrl() {
   if (!ok) getSelection().selectAllChildren($('shUrl'));
 }
 $('shCopy').onclick = copyUrl;
-$('shMore').onclick = () => navigator.share({ title:'DJ KINGALI · Fuchsbau', text:shareText, url:shareUrl }).catch(() => {});
+$('shDrop').onclick = () => navigator.share({ title:'DJ KINGALI · Fuchsbau', text:shareText, url:shareUrl }).catch(() => {});
 $('shClose').onclick = () => sheet.close();
 sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
 </script>

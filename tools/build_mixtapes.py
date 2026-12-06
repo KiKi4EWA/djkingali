@@ -49,7 +49,10 @@ def secs(t):
 data=[]
 for num in sorted(sets,reverse=True):
     s=sets[num]; d=datetime.date.fromisoformat(s["date"])
-    data.append({"cover":COVERS.get(num),"num":num,"day":DAYS[d.weekday()],"date":d.strftime("%d.%m.%y"),
+    cv=COVERS.get(num); jpg=cv and cv.rsplit(".",1)[0]+".jpg"
+    if cv and not os.path.exists(os.path.join(ROOT,jpg)):
+        subprocess.run(["ffmpeg","-v","error","-i",os.path.join(ROOT,cv),"-q:v","2",os.path.join(ROOT,jpg)],check=True)
+    data.append({"cover":cv,"save":jpg,"num":num,"day":DAYS[d.weekday()],"date":d.strftime("%d.%m.%y"),
       "sides":[{"side":"AB"[i] if len(s["parts"])>1 else "A","src":AUDIO_BASE+p["file"].replace(" ","%20").replace("(","%28").replace(")","%29"),
         "dur":round(p["dur"]),"tracks":[[secs(t),n] for t,n in p["tracks"]]} for i,p in enumerate(s["parts"])]})
 SITE="https://kingali.de/"

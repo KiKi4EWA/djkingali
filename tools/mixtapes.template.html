@@ -122,11 +122,11 @@
       font-size:.62rem; letter-spacing:.22em; transition:transform .15s var(--ease); }
     .sh-link button:active { transform:scale(.96); }
     .sh-link b { font-weight:400; }
-    .sh-nets { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--line); }
+    .sh-nets { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; border-top:1px solid var(--line); }
     .sh-nets a, .sh-nets button { display:flex; justify-content:space-between; align-items:center; padding:1rem .2rem; text-decoration:none; color:var(--text);
       font-size:.72rem; letter-spacing:.24em; border-bottom:1px solid var(--line); transition:color .2s, padding .3s var(--ease); }
-    .sh-nets > :nth-child(odd) { padding-right:1rem; border-right:1px solid var(--line); }
-    .sh-nets > :nth-child(even) { padding-left:1rem; }
+    .sh-nets > :not([hidden]) ~ :not([hidden]) { border-left:1px solid var(--line); padding-left:1rem; }
+    .sh-nets > :not([hidden]) { padding-right:1rem; }
     .sh-nets a:hover, .sh-nets button:hover { color:#fff; }
     .sh-nets i { font-style:normal; color:var(--accent); transition:transform .3s var(--ease); }
     .sh-nets a:hover i { transform:translate(2px,-2px); }
@@ -241,12 +241,9 @@
       </div>
       <div class="sh-link"><span class="num" id="shUrl"></span><button id="shCopy"><b>KOPIEREN</b></button></div>
       <nav class="sh-nets">
-        <a data-net="whatsapp" target="_blank" rel="noopener">WHATSAPP <i>↗</i></a>
-        <a data-net="telegram" target="_blank" rel="noopener">TELEGRAM <i>↗</i></a>
-        <a data-net="mail">MAIL <i>↗</i></a>
-        <a data-net="facebook" target="_blank" rel="noopener">FACEBOOK <i>↗</i></a>
-        <a data-net="x" target="_blank" rel="noopener">X <i>↗</i></a>
-        <button id="shMore" hidden>MEHR <i>···</i></button>
+        <a id="shMsg" hidden>MESSENGER <i>↗</i></a>
+        <button id="shDrop" hidden>AIRDROP <i>↗</i></button>
+        <a id="shSave" download>SPEICHERN <i>↓</i></a>
       </nav>
     </div>
   </dialog>
@@ -399,16 +396,14 @@ document.addEventListener('click', e => {
   $('shSub').textContent = `NR ${s.num} · FUCHSBAU · ` ;
   $('shLen').textContent = len(s.sides.reduce((a,b)=>a+b.dur,0));
   $('shUrl').textContent = shareUrl.replace(/^https?:\/\//, '');
-  const u = encodeURIComponent(shareUrl), tx = encodeURIComponent(shareText);
-  const links = {
-    whatsapp:`https://wa.me/?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`,
-    telegram:`https://t.me/share/url?url=${u}&text=${tx}`,
-    mail:`mailto:?subject=${encodeURIComponent('DJ KINGALI · Fuchsbau ' + s.date)}&body=${encodeURIComponent(shareText + '\n' + shareUrl)}`,
-    facebook:`https://www.facebook.com/sharer/sharer.php?u=${u}`,
-    x:`https://x.com/intent/post?text=${tx}&url=${u}`
-  };
-  sheet.querySelectorAll('[data-net]').forEach(a => a.href = links[a.dataset.net]);
-  $('shMore').hidden = !navigator.share;
+  // Messenger nur auf Handys (öffnet die App), AirDrop über das System-Teilen (iPhone, iPad, Safari auf dem Mac)
+  const mobile = matchMedia('(pointer:coarse)').matches;
+  $('shMsg').hidden = !mobile;
+  $('shMsg').href = `fb-messenger://share/?link=${encodeURIComponent(shareUrl)}`;
+  $('shDrop').hidden = !navigator.share;
+  // Speichern: Flyer als JPG laden (z. B. für die Story)
+  $('shSave').href = s.save || s.cover || 'img/kingali_fuchsbau.webp';
+  $('shSave').download = `DJ KINGALI Fuchsbau ${s.date}.jpg`;
   $('shCopy').querySelector('b').textContent = 'KOPIEREN';
   sheet.showModal();
 }, true);
@@ -422,7 +417,7 @@ async function copyUrl() {
   if (!ok) getSelection().selectAllChildren($('shUrl'));
 }
 $('shCopy').onclick = copyUrl;
-$('shMore').onclick = () => navigator.share({ title:'DJ KINGALI · Fuchsbau', text:shareText, url:shareUrl }).catch(() => {});
+$('shDrop').onclick = () => navigator.share({ title:'DJ KINGALI · Fuchsbau', text:shareText, url:shareUrl }).catch(() => {});
 $('shClose').onclick = () => sheet.close();
 sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
 </script>
