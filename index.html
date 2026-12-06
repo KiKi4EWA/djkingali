@@ -61,16 +61,12 @@
     main { max-width:980px; margin:0 auto; padding:0 clamp(1rem,4vw,2.5rem); }
     .foot { --gut:clamp(1rem,4vw,2.5rem); width:calc(100% - 2*var(--gut)); max-width:calc(980px - 2*var(--gut)); margin:3.4rem auto 0;
       font-size:.6rem; letter-spacing:.24em; color:var(--dim); }
-    .foot-top { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2rem 3rem; align-items:start; }
-    .foot-grp b { display:block; margin-bottom:.85rem; font-weight:400; font-size:.55rem; letter-spacing:.3em; color:rgba(200,212,255,.32); }
-    .pills { display:flex; flex-wrap:wrap; gap:.5rem; }
-    .pill { display:inline-flex; align-items:center; gap:.55rem; height:2.6rem; padding:0 1.05rem 0 .85rem; border:1px solid var(--line); border-radius:999px;
-      color:var(--text); text-decoration:none; background:rgba(255,255,255,.015);
-      transition:color .2s var(--ease), border-color .2s var(--ease), background .2s var(--ease), transform .12s var(--ease); }
-    .pill svg { width:1.05rem; height:1.05rem; flex:none; opacity:.8; }
-    .pill:hover { color:#fff; border-color:rgba(200,212,255,.3); background:rgba(255,255,255,.05); }
-    .pill:active { transform:scale(.97); }
-    .pill.num { font-size:.86rem; letter-spacing:.02em; }
+    .foot-top { display:grid; grid-template-columns:repeat(auto-fit,minmax(12rem,max-content)); gap:2rem 5rem; }
+    .foot-grp { display:flex; flex-direction:column; align-items:flex-start; gap:.75rem; }
+    .foot-grp b { font-weight:400; font-size:.55rem; letter-spacing:.3em; color:rgba(200,212,255,.32); margin-bottom:.15rem; }
+    .foot-grp a { color:var(--text); opacity:.8; text-decoration:none; transition:color .2s var(--ease), opacity .2s var(--ease); }
+    .foot-grp a:hover { color:#fff; opacity:1; }
+    .foot-grp a.num { font-size:.86rem; letter-spacing:.02em; }
     .foot-bot { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;
       margin-top:2.6rem; padding-top:1.2rem; border-top:1px solid var(--line); font-size:.55rem; }
     .foot-bot .num { font-size:.72rem; letter-spacing:.04em; }
@@ -79,11 +75,8 @@
     .foot-bot a:hover { color:#fff; }
     @media (max-width:640px) {
       .foot { margin-top:2.6rem; }
-      .foot-top { grid-template-columns:1fr; gap:1.9rem; }
-      .foot-grp .pills.social { display:grid; grid-template-columns:repeat(3,1fr); }
-      .pills.social .pill { flex-direction:column; justify-content:center; gap:.45rem; height:auto; padding:.95rem .3rem .8rem; border-radius:16px; font-size:.52rem; letter-spacing:.2em; }
-      .pills.social .pill svg { width:1.3rem; height:1.3rem; }
-      .pill.num { width:100%; justify-content:center; height:3rem; }
+      .foot-top { grid-template-columns:1fr; gap:2rem; }
+      .foot-grp { gap:.85rem; }
     }
     .fx { position:relative; display:inline-block; cursor:pointer; outline:none; border-bottom:1px dotted rgba(200,212,255,.3); }
     .fx::before { content:""; position:absolute; left:-.6rem; right:-.6rem; bottom:100%; height:.8rem; }
@@ -261,8 +254,8 @@
   </main>
   <footer class="foot">
     <div class="foot-top">
-      <nav class="foot-grp" aria-label="KINGALI"><b>KINGALI</b><div class="pills social"><a class="pill" href="https://www.instagram.com/mil_dolores_pequenos/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg><span>INSTAGRAM</span></a><a class="pill" href="https://soundcloud.com/daniel-matysiak" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 9.2v8.3h8.6a3.4 3.4 0 0 0 .5-6.8A5.3 5.3 0 0 0 10 9.2zM8.4 10.2h1v7.3h-1zM6.8 11h1v6.5h-1zM5.2 11.6h1v5.9h-1zM3.6 12.6h1v4.9h-1zM2 13.6h1v3.3H2z"/></svg><span>SOUNDCLOUD</span></a><a class="pill" href="https://4spur-records.de/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r=".6" fill="currentColor"/><path d="M12 5.5a6.5 6.5 0 0 1 6.5 6.5" opacity=".5"/></svg><span>LABEL</span></a></div></nav>
-      <nav class="foot-grp" aria-label="Booking"><b>BOOKING</b><div class="pills"><a class="pill num" href="mailto:hallo@danielmatysiak.de"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.8 7 8.2 6 8.2-6"/></svg><span>hallo@danielmatysiak.de</span></a></div></nav>
+      <nav class="foot-grp" aria-label="KINGALI"><b>KINGALI</b><a href="https://www.instagram.com/mil_dolores_pequenos/" target="_blank" rel="noopener">INSTAGRAM</a><a href="https://soundcloud.com/daniel-matysiak" target="_blank" rel="noopener">SOUNDCLOUD</a><a href="https://4spur-records.de/" target="_blank" rel="noopener">4SPUR RECORDS</a></nav>
+      <nav class="foot-grp" aria-label="Booking"><b>BOOKING</b><a class="num" href="mailto:hallo@danielmatysiak.de">hallo@danielmatysiak.de</a></nav>
     </div>
     <div class="foot-bot"><span>DJ KINGALI · <span class="num">© 2026</span></span><nav aria-label="Rechtliches"><a href="impressum.html">IMPRESSUM</a><a href="datenschutz.html">DATENSCHUTZ</a></nav></div>
   </footer>

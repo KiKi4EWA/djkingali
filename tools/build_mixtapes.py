@@ -15,7 +15,7 @@ COVERS = {"09": "img/cover_09.webp"}
 # Kanäle vom Fuchsbau: erscheinen als Icons beim Hover/Tap auf „FUCHSBAU“: (Label, URL). Leer = nicht anzeigen.
 FUCHSBAU_LINKS = [("WEBSITE","https://fuchsbaukreuzberg.de/"),("INSTAGRAM","https://www.instagram.com/fuchsbau_kreuzberg_berlin/"),("FACEBOOK","https://www.facebook.com/fuchsbaukreuzberg/")]
 # Kanäle von DJ KINGALI im Footer: (Label, URL). Leer = nicht anzeigen.
-KINGALI_LINKS = [("INSTAGRAM","https://www.instagram.com/mil_dolores_pequenos/"),("SOUNDCLOUD","https://soundcloud.com/daniel-matysiak"),("LABEL","https://4spur-records.de/")]
+KINGALI_LINKS = [("INSTAGRAM","https://www.instagram.com/mil_dolores_pequenos/"),("SOUNDCLOUD","https://soundcloud.com/daniel-matysiak"),("4SPUR RECORDS","https://4spur-records.de/")]
 # Booking-Adresse für Footer und schema.org. Leer = nicht anzeigen.
 BOOKING = "hallo@danielmatysiak.de"
 
@@ -31,7 +31,7 @@ FOOT_ICONS={**FX_ICONS,
  "LABEL":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r=".6" fill="currentColor"/><path d="M12 5.5a6.5 6.5 0 0 1 6.5 6.5" opacity=".5"/></svg>',
  "MAIL":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.8 7 8.2 6 8.2-6"/></svg>'}
 def foot_links(name,links):
-    return (f'<nav class="foot-grp" aria-label="{name}"><b>{name}</b><div class="pills social">'+"".join(f'<a class="pill" href="{u}" target="_blank" rel="noopener">{FOOT_ICONS.get(l,"")}<span>{l}</span></a>' for l,u in links)+'</div></nav>') if links else ""
+    return (f'<nav class="foot-grp" aria-label="{name}"><b>{name}</b>'+"".join(f'<a href="{u}" target="_blank" rel="noopener">{l}</a>' for l,u in links)+'</nav>') if links else ""
 DAYS = ["MON","TUE","WED","THU","FRI","SAT","SUN"]
 
 def dur(p):
@@ -145,7 +145,7 @@ tpl=open(os.path.join(ROOT,"tools","mixtapes.template.html"),encoding="utf-8").r
 js=json.dumps(data,ensure_ascii=False).replace("</","<\\/")
 covers=[x["cover"] for x in data if x["cover"]]
 hero=(covers[0].replace(".webp","_band.webp") if covers else "img/kingali_fuchsbau.webp")
-out=tpl.replace("{{OGIMG}}",covers[0] if covers else "img/kingali_fuchsbau.webp").replace("{{HERO}}",hero).replace("{{HEROCLASS}}","is-blur" if covers else "").replace("{{NIGHTS}}",f"{len(sets)} NIGHT"+("S" if len(sets)!=1 else "")).replace("{{DATA}}",js).replace("{{COUNT}}",str(len(sets))).replace("{{SETSHTML}}",sets_html).replace("{{JSONLD}}",jsonld).replace("{{FX}}",fx_html()).replace("{{FXJS}}",json.dumps(fx_html())).replace("{{KINGALI}}",foot_links("KINGALI",KINGALI_LINKS)).replace("{{BOOKING}}",f'<nav class="foot-grp" aria-label="Booking"><b>BOOKING</b><div class="pills"><a class="pill num" href="mailto:{BOOKING}">{FOOT_ICONS["MAIL"]}<span>{BOOKING}</span></a></div></nav>' if BOOKING else "")
+out=tpl.replace("{{OGIMG}}",covers[0] if covers else "img/kingali_fuchsbau.webp").replace("{{HERO}}",hero).replace("{{HEROCLASS}}","is-blur" if covers else "").replace("{{NIGHTS}}",f"{len(sets)} NIGHT"+("S" if len(sets)!=1 else "")).replace("{{DATA}}",js).replace("{{COUNT}}",str(len(sets))).replace("{{SETSHTML}}",sets_html).replace("{{JSONLD}}",jsonld).replace("{{FX}}",fx_html()).replace("{{FXJS}}",json.dumps(fx_html())).replace("{{KINGALI}}",foot_links("KINGALI",KINGALI_LINKS)).replace("{{BOOKING}}",f'<nav class="foot-grp" aria-label="Booking"><b>BOOKING</b><a class="num" href="mailto:{BOOKING}">{BOOKING}</a></nav>' if BOOKING else "")
 open(os.path.join(ROOT,"index.html"),"w",encoding="utf-8").write(out)
 # Alte Adresse /mixtapes.html leitet auf die Startseite weiter (Anker #set-NN bleibt erhalten)
 open(os.path.join(ROOT,"mixtapes.html"),"w",encoding="utf-8").write('''<!DOCTYPE html>

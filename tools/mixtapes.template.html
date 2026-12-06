@@ -61,16 +61,12 @@
     main { max-width:980px; margin:0 auto; padding:0 clamp(1rem,4vw,2.5rem); }
     .foot { --gut:clamp(1rem,4vw,2.5rem); width:calc(100% - 2*var(--gut)); max-width:calc(980px - 2*var(--gut)); margin:3.4rem auto 0;
       font-size:.6rem; letter-spacing:.24em; color:var(--dim); }
-    .foot-top { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2rem 3rem; align-items:start; }
-    .foot-grp b { display:block; margin-bottom:.85rem; font-weight:400; font-size:.55rem; letter-spacing:.3em; color:rgba(200,212,255,.32); }
-    .pills { display:flex; flex-wrap:wrap; gap:.5rem; }
-    .pill { display:inline-flex; align-items:center; gap:.55rem; height:2.6rem; padding:0 1.05rem 0 .85rem; border:1px solid var(--line); border-radius:999px;
-      color:var(--text); text-decoration:none; background:rgba(255,255,255,.015);
-      transition:color .2s var(--ease), border-color .2s var(--ease), background .2s var(--ease), transform .12s var(--ease); }
-    .pill svg { width:1.05rem; height:1.05rem; flex:none; opacity:.8; }
-    .pill:hover { color:#fff; border-color:rgba(200,212,255,.3); background:rgba(255,255,255,.05); }
-    .pill:active { transform:scale(.97); }
-    .pill.num { font-size:.86rem; letter-spacing:.02em; }
+    .foot-top { display:grid; grid-template-columns:repeat(auto-fit,minmax(12rem,max-content)); gap:2rem 5rem; }
+    .foot-grp { display:flex; flex-direction:column; align-items:flex-start; gap:.75rem; }
+    .foot-grp b { font-weight:400; font-size:.55rem; letter-spacing:.3em; color:rgba(200,212,255,.32); margin-bottom:.15rem; }
+    .foot-grp a { color:var(--text); opacity:.8; text-decoration:none; transition:color .2s var(--ease), opacity .2s var(--ease); }
+    .foot-grp a:hover { color:#fff; opacity:1; }
+    .foot-grp a.num { font-size:.86rem; letter-spacing:.02em; }
     .foot-bot { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;
       margin-top:2.6rem; padding-top:1.2rem; border-top:1px solid var(--line); font-size:.55rem; }
     .foot-bot .num { font-size:.72rem; letter-spacing:.04em; }
@@ -79,11 +75,8 @@
     .foot-bot a:hover { color:#fff; }
     @media (max-width:640px) {
       .foot { margin-top:2.6rem; }
-      .foot-top { grid-template-columns:1fr; gap:1.9rem; }
-      .foot-grp .pills.social { display:grid; grid-template-columns:repeat(3,1fr); }
-      .pills.social .pill { flex-direction:column; justify-content:center; gap:.45rem; height:auto; padding:.95rem .3rem .8rem; border-radius:16px; font-size:.52rem; letter-spacing:.2em; }
-      .pills.social .pill svg { width:1.3rem; height:1.3rem; }
-      .pill.num { width:100%; justify-content:center; height:3rem; }
+      .foot-top { grid-template-columns:1fr; gap:2rem; }
+      .foot-grp { gap:.85rem; }
     }
     .fx { position:relative; display:inline-block; cursor:pointer; outline:none; border-bottom:1px dotted rgba(200,212,255,.3); }
     .fx::before { content:""; position:absolute; left:-.6rem; right:-.6rem; bottom:100%; height:.8rem; }
