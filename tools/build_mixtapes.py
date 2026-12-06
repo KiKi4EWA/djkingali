@@ -52,6 +52,6 @@ tpl=open(os.path.join(ROOT,"tools","mixtapes.template.html"),encoding="utf-8").r
 js=json.dumps(data,ensure_ascii=False).replace("</","<\\/")
 covers=[x["cover"] for x in data if x["cover"]]
 hero=(covers[0].replace(".webp","_band.webp") if covers else "img/kingali_fuchsbau.webp")
-out=tpl.replace("{{HERO}}",hero).replace("{{HEROCLASS}}","is-blur" if covers else "").replace("{{NIGHTS}}",f"{len(sets)} NIGHT"+("S" if len(sets)!=1 else "")).replace("{{DATA}}",js).replace("{{COUNT}}",str(len(sets)))
+out=tpl.replace("{{OGIMG}}",covers[0] if covers else "img/kingali_fuchsbau.webp").replace("{{HERO}}",hero).replace("{{HEROCLASS}}","is-blur" if covers else "").replace("{{NIGHTS}}",f"{len(sets)} NIGHT"+("S" if len(sets)!=1 else "")).replace("{{DATA}}",js).replace("{{COUNT}}",str(len(sets)))
 open(os.path.join(ROOT,"mixtapes.html"),"w",encoding="utf-8").write(out)
 print(f"mixtapes.html: {len(sets)} Abende, {sum(len(s['parts']) for s in sets.values())} Dateien")

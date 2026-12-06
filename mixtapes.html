@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="img/hero_kingali.webp">
   <meta property="og:title" content="DJ KINGALI · Mixtapes Fuchsbau">
   <meta property="og:description" content="Sets aus dem Fuchsbau, Berlin">
-  <meta property="og:image" content="https://dj.danielmatysiak.de/img/kingali_fuchsbau.webp">
+  <meta property="og:image" content="http://dj.danielmatysiak.de/img/cover_09.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -67,7 +67,7 @@
     .set.is-active .set-no { color:var(--accent); -webkit-text-stroke-color:var(--accent); text-shadow:0 0 28px rgba(85,102,255,.55); }
     .set-date { font-size:clamp(1.15rem,3.4vw,1.9rem); line-height:1; letter-spacing:.03em; color:#e4e9ff; }
     .set-sub { display:block; margin-top:.45rem; font-size:clamp(.58rem,1.5vw,.68rem); letter-spacing:.26em; color:var(--dim); }
-    .sides { display:flex; gap:.5rem; }
+    .sides { display:flex; flex-wrap:wrap; gap:.5rem; }
     .side { display:inline-flex; align-items:center; gap:.6rem; height:2.6rem; padding:0 .95rem 0 .4rem; border-radius:999px;
       border:1px solid var(--line); background:rgba(85,102,255,.04);
       transition:border-color .25s, background .25s, transform .15s var(--ease); }
@@ -80,6 +80,13 @@
     .side.is-playing { border-color:var(--accent); background:rgba(85,102,255,.14); }
     .side.is-playing .side-ic { background:var(--accent); color:var(--bg); }
 
+    .share { display:inline-flex; align-items:center; gap:.5rem; height:2.6rem; padding:0 1rem; border-radius:999px;
+      border:1px dashed rgba(85,102,255,.35); color:var(--dim); font-size:.62rem; letter-spacing:.24em;
+      transition:color .25s, border-color .25s, transform .15s var(--ease); }
+    .share:hover { color:#fff; border-color:rgba(85,102,255,.7); }
+    .share:active { transform:scale(.97); }
+    .share svg { width:.85rem; height:.85rem; }
+    .share.done { color:var(--accent); border-style:solid; border-color:var(--accent); }
     /* tracklist */
     .tl-wrap { display:grid; grid-template-rows:0fr; transition:grid-template-rows .5s var(--ease); }
     .set.is-open .tl-wrap { grid-template-rows:1fr; }
@@ -181,6 +188,7 @@ const SETS = [{"cover": "img/cover_09.webp", "num": "09", "day": "FRI", "date": 
 const $ = id => document.getElementById(id);
 const audio = $('audio'), deck = $('deck');
 const ICON = {
+  share:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2M5 5l3-3 3 3M3 8v5.5h10V8"/></svg>',
   play:'<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9.5-5.5z"/></svg>',
   pause:'<svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 2h3v12h-3zM9.5 2h3v12h-3z"/></svg>'
 };
@@ -201,7 +209,8 @@ $('sets').innerHTML = SETS.map((s, si) => `
       <div class="sides">${s.sides.map((d, di) => `
         <button class="side" data-s="${si}" data-d="${di}" aria-label="Set ${s.num} Side ${d.side} abspielen">
           <span class="side-ic">${ICON.play}</span><span class="side-l">SIDE ${d.side}</span><span class="num">${len(d.dur)}</span>
-        </button>`).join('')}</div>
+        </button>`).join('')}
+        <button class="share" data-share="${s.num}" aria-label="Link zu diesem Set teilen">${ICON.share}<span>SHARE</span></button></div>
     </div>
     <div class="tl-wrap"><div class="tl-inner">${
       s.sides.some(d => d.tracks.length)
@@ -210,6 +219,8 @@ $('sets').innerHTML = SETS.map((s, si) => `
         : `<p class="tl-none">Für diese Nacht gibt es keine Tracklist.</p>`
     }</div></div>
   </section>`).join('');
+
+if (location.hash) { const el = document.querySelector(location.hash); if (el) { el.classList.add('is-open'); requestAnimationFrame(() => el.scrollIntoView()); } }
 
 function trackIndex(side, t) {
   let i = -1; side.tracks.forEach((x, k) => { if (x[0] <= t + .5) i = k; }); return i;
@@ -305,6 +316,22 @@ document.addEventListener('keydown', e => {
   if (e.code === 'ArrowRight') jump(1); if (e.code === 'ArrowLeft') jump(-1);
 });
 $('play').innerHTML = ICON.play;
+// share: native Share-Sheet, sonst Link kopieren (funktioniert auch ohne https)
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-share]'); if (!b) return;
+  e.stopPropagation();
+  const s = SETS.find(x => x.num === b.dataset.share);
+  const url = location.href.split('#')[0] + '#set-' + s.num;
+  const data = { title:`DJ KINGALI · Fuchsbau ${s.date}`, text:`DJ KINGALI live im Fuchsbau, ${s.day} ${s.date}`, url };
+  if (navigator.share) { try { await navigator.share(data); return; } catch (err) { if (err.name === 'AbortError') return; } }
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; } catch {
+    const ta = Object.assign(document.createElement('textarea'), { value:url }); ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.append(ta); ta.select(); ok = document.execCommand('copy'); ta.remove();
+  }
+  const label = b.querySelector('span'); label.textContent = ok ? 'LINK KOPIERT' : url; b.classList.add('done');
+  setTimeout(() => { label.textContent = 'SHARE'; b.classList.remove('done'); }, 2200);
+}, true);
 </script>
 </body>
 </html>
