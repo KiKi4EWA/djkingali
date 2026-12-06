@@ -30,14 +30,18 @@ for f in sorted(os.listdir(MP3)):
     num,_,date,teil=m.groups()
     if PUBLISH and num not in PUBLISH: continue
     s=sets.setdefault(num,{"num":num,"date":date,"parts":[]})
-    base=f[:-4]; tl=os.path.join(TXT,base+".txt"); tracks=[]
+    base=f[:-4]; path=os.path.join(MP3,f)
+    # Überarbeitete Fassung (Edits/<name> (Edit).mp3 + Tracklist "<name> (Edit).txt") hat Vorrang, Original bleibt unangetastet
+    ed=os.path.join(MP3,"Edits",base+" (Edit).mp3")
+    if os.path.exists(ed): f,base,path=os.path.basename(ed),base+" (Edit)",ed
+    tl=os.path.join(TXT,base+".txt"); tracks=[]
     if os.path.exists(tl):
         for line in open(tl,encoding="utf-8"):
             line=line.strip()
             if not line: continue
             t,_,name=line.partition(" ")
             tracks.append((t,fix(name)))
-    s["parts"].append({"file":f,"teil":teil,"dur":dur(os.path.join(MP3,f)),"tracks":tracks})
+    s["parts"].append({"file":f,"teil":teil,"dur":dur(path),"tracks":tracks})
 
 def secs(t):
     n=[int(x) for x in t.split(":")]
