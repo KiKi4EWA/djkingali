@@ -12,6 +12,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUBLISH = {"09"}
 # Cover pro Abend (Flyer), als WebP in img/
 COVERS = {"09": "img/cover_09.webp"}
+# Kanäle vom Fuchsbau im Footer: (Label, URL). Leer = nicht anzeigen.
+FUCHSBAU_LINKS = []
+# Kanäle von DJ KINGALI im Footer: (Label, URL). Leer = nicht anzeigen.
+KINGALI_LINKS = []
+# Booking-Adresse für Footer und schema.org. Leer = nicht anzeigen.
+BOOKING = ""
+def foot_links(name,links):
+    return (f"<b>{name}</b>"+"".join(f'<a href="{u}" target="_blank" rel="noopener">{l}</a>' for l,u in links)) if links else ""
 DAYS = ["MON","TUE","WED","THU","FRI","SAT","SUN"]
 
 def dur(p):
@@ -84,6 +92,7 @@ def set_html(si,s):
 sets_html="".join(set_html(i,x) for i,x in enumerate(data))
 ARTIST={"@type":"Person","@id":SITE+"#kingali","name":"DJ KINGALI","url":SITE}
 PERSON=dict(ARTIST,jobTitle="DJ",homeLocation={"@type":"Place","name":"Berlin"},knowsAbout=["House","Minimal","Tech House","Techno","Dub Techno"],
+  **({"email":BOOKING,"contactPoint":{"@type":"ContactPoint","contactType":"Booking","email":BOOKING}} if BOOKING else {}),
   description="DJ aus Berlin, legt seit rund 30 Jahren auf. House, Minimal, Tech House, Techno und Dub Techno, geprägt von der Berliner Clubkultur 2005 bis 2015.")
 def split(n):
     a,_,t=n.partition(" - ")
@@ -123,7 +132,7 @@ tpl=open(os.path.join(ROOT,"tools","mixtapes.template.html"),encoding="utf-8").r
 js=json.dumps(data,ensure_ascii=False).replace("</","<\\/")
 covers=[x["cover"] for x in data if x["cover"]]
 hero=(covers[0].replace(".webp","_band.webp") if covers else "img/kingali_fuchsbau.webp")
-out=tpl.replace("{{OGIMG}}",covers[0] if covers else "img/kingali_fuchsbau.webp").replace("{{HERO}}",hero).replace("{{HEROCLASS}}","is-blur" if covers else "").replace("{{NIGHTS}}",f"{len(sets)} NIGHT"+("S" if len(sets)!=1 else "")).replace("{{DATA}}",js).replace("{{COUNT}}",str(len(sets))).replace("{{SETSHTML}}",sets_html).replace("{{JSONLD}}",jsonld)
+out=tpl.replace("{{OGIMG}}",covers[0] if covers else "img/kingali_fuchsbau.webp").replace("{{HERO}}",hero).replace("{{HEROCLASS}}","is-blur" if covers else "").replace("{{NIGHTS}}",f"{len(sets)} NIGHT"+("S" if len(sets)!=1 else "")).replace("{{DATA}}",js).replace("{{COUNT}}",str(len(sets))).replace("{{SETSHTML}}",sets_html).replace("{{JSONLD}}",jsonld).replace("{{FUCHSBAU}}",foot_links("FUCHSBAU",FUCHSBAU_LINKS)).replace("{{KINGALI}}",foot_links("KINGALI",KINGALI_LINKS)).replace("{{BOOKING}}",f'<b>BOOKING</b><a class="num" href="mailto:{BOOKING}">{BOOKING}</a>' if BOOKING else "")
 open(os.path.join(ROOT,"index.html"),"w",encoding="utf-8").write(out)
 # Alte Adresse /mixtapes.html leitet auf die Startseite weiter (Anker #set-NN bleibt erhalten)
 open(os.path.join(ROOT,"mixtapes.html"),"w",encoding="utf-8").write('''<!DOCTYPE html>
