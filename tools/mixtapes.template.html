@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>DJ KINGALI · Mixtapes live aus dem Fuchsbau Berlin</title>
   <meta name="description" content="Live aufgenommene DJ-Sets von DJ KINGALI aus dem Fuchsbau in Berlin. House, Minimal, Tech House und Dub Techno, direkt im Browser anhören, mit kompletter Tracklist.">
-  <link rel="canonical" href="https://kingali.de/mixtapes.html">
+  <link rel="canonical" href="https://kingali.de/">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="author" content="DJ KINGALI">
   <meta name="mobile-web-app-capable" content="yes">
@@ -18,7 +18,7 @@
   <meta property="og:type" content="music.playlist">
   <meta property="og:site_name" content="DJ KINGALI">
   <meta property="og:locale" content="de_DE">
-  <meta property="og:url" content="https://kingali.de/mixtapes.html">
+  <meta property="og:url" content="https://kingali.de/">
   <meta property="og:title" content="DJ KINGALI · Mixtapes live aus dem Fuchsbau Berlin">
   <meta property="og:description" content="Live-Sets aus dem Fuchsbau in Berlin. House, Minimal, Dub Techno, mit Tracklist.">
   <meta property="og:image" content="https://kingali.de/{{OGIMG}}">
@@ -206,7 +206,6 @@
   </style>
 </head>
 <body>
-  <a class="back" href="index.html">← DJKINGALI</a>
 
   <header class="hero {{HEROCLASS}}">
     <img src="{{HERO}}" alt="">
@@ -393,7 +392,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-share]'); if (!b) return;
   e.stopPropagation();
   const s = SETS.find(x => x.num === b.dataset.share);
-  shareUrl = location.href.split('#')[0] + '#set-' + s.num;
+  shareUrl = location.origin + '/#set-' + s.num;
   shareText = `DJ KINGALI live im Fuchsbau, ${s.day} ${s.date}`;
   $('shCover').src = s.cover || 'img/kingali_fuchsbau.webp';
   $('shDate').textContent = `${s.day} ${s.date}`;

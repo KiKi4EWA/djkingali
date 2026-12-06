@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Baut mixtapes.html aus den Fuchsbau-MP3s + Tracklisten.
+"""Baut index.html (Startseite = Mixtapes) aus den Fuchsbau-MP3s + Tracklisten.
 Aufruf: python3 tools/build_mixtapes.py  (im Repo-Root)
 Neue MP3s vorher hochladen: npx wrangler r2 object put "kingali-mixtapes/<datei>" --file <datei> --content-type audio/mpeg --remote"""
 import os, re, json, subprocess, html, datetime
@@ -79,16 +79,19 @@ def set_html(si,s):
       f'<div class="sides">{sides}<button class="share" data-share="{s["num"]}" aria-label="Link zu diesem Set teilen">{ICON_SHARE}<span>SHARE</span></button></div></div>'
       f'<div class="tl-wrap"><div class="tl-inner">{tl}</div></div></section>')
 sets_html="".join(set_html(i,x) for i,x in enumerate(data))
-ARTIST={"@type":"Person","name":"DJ KINGALI","url":SITE}
+ARTIST={"@type":"Person","@id":SITE+"#kingali","name":"DJ KINGALI","url":SITE}
+PERSON=dict(ARTIST,jobTitle="DJ",homeLocation={"@type":"Place","name":"Berlin"},knowsAbout=["House","Minimal","Tech House","Techno","Dub Techno"],
+  description="DJ aus Berlin, legt seit rund 30 Jahren auf. House, Minimal, Tech House, Techno und Dub Techno, geprägt von der Berliner Clubkultur 2005 bis 2015.")
 def split(n):
     a,_,t=n.partition(" - ")
     return ({"@type":"MusicRecording","name":t,"byArtist":{"@type":"MusicGroup","name":a}} if t else {"@type":"MusicRecording","name":n})
-graph=[{"@type":"CollectionPage","@id":SITE+"mixtapes.html","url":SITE+"mixtapes.html","name":"DJ KINGALI · Mixtapes Fuchsbau","inLanguage":"de",
+graph=[{"@type":"CollectionPage","@id":SITE+"","url":SITE+"","name":"DJ KINGALI · Mixtapes live aus dem Fuchsbau Berlin","inLanguage":"de",
         "description":"Live aufgenommene DJ-Sets von DJ KINGALI aus dem Fuchsbau in Berlin, mit Tracklist. House, Minimal, Tech House, Dub Techno.",
-        "author":ARTIST,"hasPart":[{"@id":SITE+"mixtapes.html#set-"+x["num"]} for x in data]}]
+        "author":{"@id":SITE+"#kingali"},"hasPart":[{"@id":SITE+"#set-"+x["num"]} for x in data]}]
+graph.append(PERSON)
 for x,s in zip(data,[sets[n] for n in sorted(sets,reverse=True)]):
     tracks=[t for d in x["sides"] for t in d["tracks"]]
-    graph.append({"@type":"MusicPlaylist","@id":SITE+"mixtapes.html#set-"+x["num"],"url":SITE+"mixtapes.html#set-"+x["num"],
+    graph.append({"@type":"MusicPlaylist","@id":SITE+"#set-"+x["num"],"url":SITE+"#set-"+x["num"],
       "name":f"DJ KINGALI live im Fuchsbau Berlin, {x['date']}","dateCreated":s["date"],"byArtist":ARTIST,"genre":["House","Minimal","Tech House","Dub Techno"],
       "image":SITE+x["cover"] if x["cover"] else None,"numTracks":len(tracks),
       "duration":iso(sum(d["dur"] for d in x["sides"])),
@@ -102,13 +105,12 @@ today=datetime.date.today().isoformat()
 open(os.path.join(ROOT,"sitemap.xml"),"w").write(f'''<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>{SITE}</loc><lastmod>{today}</lastmod></url>
-  <url><loc>{SITE}mixtapes.html</loc><lastmod>{today}</lastmod></url>
 </urlset>
 ''')
-L=["# DJ KINGALI","","> DJ aus Berlin. Legt seit rund 30 Jahren auf: House, Minimal, Tech House, Techno und Dub Techno, geprägt von der Berliner Clubkultur 2005 bis 2015. Zweites Projekt: AJAYFIZ & VIVA BAKER (Hip-Hop auf Vinyl, 90er bis heute).","",
-   "## Seiten","",f"- [Startseite]({SITE}): Bio, nächste Termine, beide DJ-Projekte",f"- [Mixtapes Fuchsbau]({SITE}mixtapes.html): live aufgenommene Sets aus dem Fuchsbau in Berlin, zum Anhören im Browser, mit Tracklist","","## Mixtapes",""]
+L=["# DJ KINGALI","","> DJ aus Berlin. Legt seit rund 30 Jahren auf: House, Minimal, Tech House, Techno und Dub Techno, geprägt von der Berliner Clubkultur 2005 bis 2015.","",
+   "## Seite","",f"- [Mixtapes Fuchsbau]({SITE}): live aufgenommene Sets aus dem Fuchsbau in Berlin, zum Anhören im Browser, mit Tracklist","","## Mixtapes",""]
 for x in data:
-    L.append(f"### {x['day']} {x['date']} · Fuchsbau Berlin · {ln(sum(d['dur'] for d in x['sides']))}"); L.append(f"Link: {SITE}mixtapes.html#set-{x['num']}"); L.append("")
+    L.append(f"### {x['day']} {x['date']} · Fuchsbau Berlin · {ln(sum(d['dur'] for d in x['sides']))}"); L.append(f"Link: {SITE}#set-{x['num']}"); L.append("")
     for d in x["sides"]:
         L.append(f"Side {d['side']} ({ln(d['dur'])}):")
         L+= [f"- {fm(t)} {n}" for t,n in d["tracks"]] or ["- Tracklist folgt"]
@@ -119,5 +121,13 @@ js=json.dumps(data,ensure_ascii=False).replace("</","<\\/")
 covers=[x["cover"] for x in data if x["cover"]]
 hero=(covers[0].replace(".webp","_band.webp") if covers else "img/kingali_fuchsbau.webp")
 out=tpl.replace("{{OGIMG}}",covers[0] if covers else "img/kingali_fuchsbau.webp").replace("{{HERO}}",hero).replace("{{HEROCLASS}}","is-blur" if covers else "").replace("{{NIGHTS}}",f"{len(sets)} NIGHT"+("S" if len(sets)!=1 else "")).replace("{{DATA}}",js).replace("{{COUNT}}",str(len(sets))).replace("{{SETSHTML}}",sets_html).replace("{{JSONLD}}",jsonld)
-open(os.path.join(ROOT,"mixtapes.html"),"w",encoding="utf-8").write(out)
-print(f"mixtapes.html: {len(sets)} Abende, {sum(len(s['parts']) for s in sets.values())} Dateien")
+open(os.path.join(ROOT,"index.html"),"w",encoding="utf-8").write(out)
+# Alte Adresse /mixtapes.html leitet auf die Startseite weiter (Anker #set-NN bleibt erhalten)
+open(os.path.join(ROOT,"mixtapes.html"),"w",encoding="utf-8").write('''<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><title>DJ KINGALI · Mixtapes</title>
+<link rel="canonical" href="https://kingali.de/"><meta name="robots" content="noindex">
+<script>location.replace("/"+location.hash)</script>
+<meta http-equiv="refresh" content="0; url=/"></head>
+<body><a href="/">kingali.de</a></body></html>
+''')
+print(f"index.html: {len(sets)} Abende, {sum(len(s['parts']) for s in sets.values())} Dateien")
