@@ -9,7 +9,7 @@ TXT = os.path.join(REC, "KingAli Tracklisten")
 AUDIO_BASE = os.environ.get("AUDIO_BASE", "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/")  # R2-Bucket kingali-mixtapes; lokal: AUDIO_BASE=media/
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Nur diese Abende auf der Seite zeigen (Nummern). Leer = alle.
-PUBLISH = {"08","09"}
+PUBLISH = {"09"}  # 08 (21.11.) auf Daniels Wunsch vorerst ausgeblendet
 # Cover pro Abend (Flyer), als WebP in img/
 COVERS = {"09": "img/cover_09.webp"}
 # Kanäle vom Fuchsbau: erscheinen als Icons beim Hover/Tap auf „FUCHSBAU“: (Label, URL). Leer = nicht anzeigen.
