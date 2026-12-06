@@ -156,6 +156,7 @@
     .tl li.now .t { color:var(--accent); }
     .tl li.now button::after { content:""; flex:0 0 6px; height:6px; margin-top:.5rem; border-radius:50%; background:var(--accent);
       box-shadow:0 0 10px var(--accent); animation:pulse 1.6s ease-in-out infinite; }
+    .tl-side:not(:first-child) { margin-top:1.6rem; }
     .tl-side { column-span:all; font-family:"AHDN"; font-size:.6rem; letter-spacing:.28em; color:var(--dim); padding:.6rem 0 .4rem; }
     .tl-empty { color:var(--dim); padding:.32rem 0; }
     .tl-none { padding:0 0 1.6rem clamp(4rem,11.5vw,8rem); font-family:"Barlow"; font-size:.9rem; color:var(--dim); }
@@ -179,6 +180,10 @@
     .skip { width:2.2rem; height:2.2rem; border-radius:50%; display:grid; place-items:center; color:var(--dim); transition:color .2s, background .2s; }
     .skip:hover { color:#fff; background:rgba(255,255,255,.05); }
     .skip svg { width:.95rem; height:.95rem; }
+    .seek { width:2.2rem; height:2.2rem; border-radius:50%; display:grid; place-items:center; color:var(--dim); transition:color .2s, background .2s, transform .15s var(--ease); }
+    .seek:hover { color:#fff; background:rgba(255,255,255,.05); }
+    .seek:active { transform:scale(.92); }
+    .seek svg { width:1.55rem; height:1.55rem; }
     .info { min-width:0; }
     .info-top { display:flex; align-items:baseline; gap:.8rem; min-width:0; }
     .info-set { flex:none; font-size:.6rem; letter-spacing:.26em; color:var(--accent); }
@@ -232,9 +237,11 @@
 
   <div class="deck" id="deck" aria-label="Player">
     <div class="ctrl">
+      <button class="seek" id="back15" aria-label="15 Sekunden zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5A7.5 7.5 0 1 1 4.5 12"/><path d="M12 1.8 9 4.5 12 7.2"/><text x="12" y="15.2" text-anchor="middle" fill="currentColor" stroke="none" font-family="Barlow,sans-serif" font-weight="600" font-size="8">15</text></svg></button>
       <button class="skip" id="prev" aria-label="Vorheriger Track"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg></button>
       <button class="play" id="play" aria-label="Play/Pause"></button>
       <button class="skip" id="next" aria-label="Nächster Track"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg></button>
+      <button class="seek" id="fwd30" aria-label="30 Sekunden vor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5A7.5 7.5 0 1 0 19.5 12"/><path d="M12 1.8 15 4.5 12 7.2"/><text x="12" y="15.2" text-anchor="middle" fill="currentColor" stroke="none" font-family="Barlow,sans-serif" font-weight="600" font-size="8">30</text></svg></button>
     </div>
     <img class="deck-art" id="deckArt" alt="">
     <div class="info">
@@ -347,9 +354,13 @@ function jump(dir) {
   else { i = Math.min(Math.max(i + dir, 0), d.tracks.length - 1); audio.currentTime = d.tracks[i][0]; }
 }
 $('prev').onclick = () => jump(-1); $('next').onclick = () => jump(1);
+function seek(by) { if (!cur) return; const d = SETS[cur.s].sides[cur.d]; audio.currentTime = Math.min(Math.max(audio.currentTime + by, 0), d.dur - 1); }
+$('back15').onclick = () => seek(-15); $('fwd30').onclick = () => seek(30);
 if ('mediaSession' in navigator) {
   navigator.mediaSession.setActionHandler('previoustrack', () => jump(-1));
   navigator.mediaSession.setActionHandler('nexttrack', () => jump(1));
+  navigator.mediaSession.setActionHandler('seekbackward', () => seek(-15));
+  navigator.mediaSession.setActionHandler('seekforward', () => seek(30));
 }
 
 let lastTi = null;
@@ -392,7 +403,8 @@ tl.addEventListener('pointerup', e => { if (!dragging) return; dragging = false;
 document.addEventListener('keydown', e => {
   if (!cur || e.target.closest('input,textarea')) return;
   if (e.code === 'Space') { e.preventDefault(); audio.paused ? audio.play() : audio.pause(); }
-  if (e.code === 'ArrowRight') jump(1); if (e.code === 'ArrowLeft') jump(-1);
+  if (e.code === 'ArrowRight') e.shiftKey ? jump(1) : seek(30);
+  if (e.code === 'ArrowLeft') e.shiftKey ? jump(-1) : seek(-15);
 });
 $('play').innerHTML = ICON.play;
 // share modal
