@@ -8,6 +8,8 @@ MP3 = os.path.join(REC, "KingAli Mixtapes Fuchsbau")
 TXT = os.path.join(REC, "KingAli Tracklisten")
 AUDIO_BASE = os.environ.get("AUDIO_BASE", "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/")  # R2-Bucket kingali-mixtapes; lokal: AUDIO_BASE=media/
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Nur diese Abende auf der Seite zeigen (Nummern). Leer = alle.
+PUBLISH = {"09"}
 DAYS = ["MON","TUE","WED","THU","FRI","SAT","SUN"]
 
 def dur(p):
@@ -24,6 +26,7 @@ for f in sorted(os.listdir(MP3)):
     m=re.match(r"(\d\d)([ab]?) (\d{4}-\d\d-\d\d) DJ KINGALI - Fuchsbau(?: \(Teil (\d)\))?\.mp3$",f)
     if not m: continue
     num,_,date,teil=m.groups()
+    if PUBLISH and num not in PUBLISH: continue
     s=sets.setdefault(num,{"num":num,"date":date,"parts":[]})
     base=f[:-4]; tl=os.path.join(TXT,base+".txt"); tracks=[]
     if os.path.exists(tl):
@@ -45,6 +48,6 @@ for num in sorted(sets,reverse=True):
         "dur":round(p["dur"]),"tracks":[[secs(t),n] for t,n in p["tracks"]]} for i,p in enumerate(s["parts"])]})
 tpl=open(os.path.join(ROOT,"tools","mixtapes.template.html"),encoding="utf-8").read()
 js=json.dumps(data,ensure_ascii=False).replace("</","<\\/")
-out=tpl.replace("{{DATA}}",js).replace("{{COUNT}}",str(len(sets)))
+out=tpl.replace("{{NIGHTS}}",f"{len(sets)} NIGHT"+("S" if len(sets)!=1 else "")).replace("{{DATA}}",js).replace("{{COUNT}}",str(len(sets)))
 open(os.path.join(ROOT,"mixtapes.html"),"w",encoding="utf-8").write(out)
 print(f"mixtapes.html: {len(sets)} Abende, {sum(len(s['parts']) for s in sets.values())} Dateien")
