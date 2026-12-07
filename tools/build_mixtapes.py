@@ -149,7 +149,7 @@ out=tpl.replace("{{OGIMG}}",covers[0] if covers else "img/kingali_fuchsbau.webp"
 open(os.path.join(ROOT,"index.html"),"w",encoding="utf-8").write(out)
 # Alte Adresse /mixtapes.html leitet auf die Startseite weiter (Anker #set-NN bleibt erhalten)
 open(os.path.join(ROOT,"mixtapes.html"),"w",encoding="utf-8").write('''<!DOCTYPE html>
-<html lang="de"><head><meta charset="UTF-8"><title>DJ KINGALI · Mixtapes</title><link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<html lang="de"><head><meta charset="UTF-8"><title>DJ KINGALI · Mixtapes</title><link rel="icon" href="/favicon.ico?v=4" sizes="48x48">
 <link rel="canonical" href="https://kingali.de/"><meta name="robots" content="noindex">
 <script>location.replace("/"+location.hash)</script>
 <meta http-equiv="refresh" content="0; url=/"></head>
