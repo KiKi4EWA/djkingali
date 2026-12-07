@@ -9,7 +9,7 @@ TXT = os.path.join(REC, "KingAli Tracklisten")
 AUDIO_BASE = os.environ.get("AUDIO_BASE", "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/")  # R2-Bucket kingali-mixtapes; lokal: AUDIO_BASE=media/
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Nur diese Abende auf der Seite zeigen (Nummern). Leer = alle.
-PUBLISH = {"09"}  # 08 (21.11.) auf Daniels Wunsch vorerst ausgeblendet
+PUBLISH = set()  # alle Abende sichtbar (Daniels Wunsch 07.12.)
 # Cover pro Abend (Flyer), als WebP in img/
 COVERS = {"09": "img/cover_09.webp"}
 # Kanäle vom Fuchsbau: erscheinen als Icons beim Hover/Tap auf „FUCHSBAU“: (Label, URL). Leer = nicht anzeigen.
@@ -149,7 +149,7 @@ out=tpl.replace("{{OGIMG}}",covers[0] if covers else "img/kingali_fuchsbau.webp"
 open(os.path.join(ROOT,"index.html"),"w",encoding="utf-8").write(out)
 # Alte Adresse /mixtapes.html leitet auf die Startseite weiter (Anker #set-NN bleibt erhalten)
 open(os.path.join(ROOT,"mixtapes.html"),"w",encoding="utf-8").write('''<!DOCTYPE html>
-<html lang="de"><head><meta charset="UTF-8"><title>DJ KINGALI · Mixtapes</title>
+<html lang="de"><head><meta charset="UTF-8"><title>DJ KINGALI · Mixtapes</title><link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
 <link rel="canonical" href="https://kingali.de/"><meta name="robots" content="noindex">
 <script>location.replace("/"+location.hash)</script>
 <meta http-equiv="refresh" content="0; url=/"></head>
