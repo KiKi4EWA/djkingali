@@ -10,7 +10,11 @@ AUDIO_BASE = os.environ.get("AUDIO_BASE", "https://pub-1809abae7250423bbaf1eb6f8
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Nur diese Abende auf der Seite zeigen (Nummern). Leer = alle.
 PUBLISH = set()  # alle Abende sichtbar (Daniels Wunsch 07.12.)
-# Cover pro Abend (Flyer), als WebP in img/
+# Dateien, die zum selben Abend gehören: {Dateinummer: Abend, an den sie als nächste Side angehängt wird}
+MERGE = {"02": "01"}  # 31.05. ist die Fortsetzung vom 30.05. (Side B)
+# Nummern auf der Seite lückenlos nach Datum vergeben (Dateinummern bleiben unverändert, alte Links #set-NN werden umgeleitet)
+RENUMBER = True
+# Cover pro Abend (Flyer), als WebP in img/ (Schlüssel = Dateinummer)
 COVERS = {"09": "img/cover_09.webp"}
 # Kanäle vom Fuchsbau: erscheinen als Icons beim Hover/Tap auf „FUCHSBAU“: (Label, URL). Leer = nicht anzeigen.
 FUCHSBAU_LINKS = [("WEBSITE","https://fuchsbaukreuzberg.de/"),("INSTAGRAM","https://www.instagram.com/fuchsbau_kreuzberg_berlin/"),("FACEBOOK","https://www.facebook.com/fuchsbaukreuzberg/")]
@@ -63,16 +67,24 @@ for f in sorted(os.listdir(MP3)):
             tracks.append((t,fix(name)))
     s["parts"].append({"file":f,"teil":teil,"dur":dur(path),"tracks":tracks})
 
+for a,b in MERGE.items():
+    if a in sets and b in sets: sets[b]["parts"]+=sets.pop(a)["parts"]
+    elif a in sets: sets.setdefault(b,dict(sets.pop(a),num=b))
+ALIAS={a:b for a,b in MERGE.items()}
+if RENUMBER:
+    new={old:f"{i+1:02d}" for i,old in enumerate(sorted(sets))}
+    ALIAS={a:new.get(b,b) for a,b in ALIAS.items()}; ALIAS.update({o:n for o,n in new.items() if o!=n})
+    sets={new[o]:dict(s,num=new[o],sid=o) for o,s in sets.items()}
 def secs(t):
     n=[int(x) for x in t.split(":")]
     return n[0]*3600+n[1]*60+n[2] if len(n)==3 else n[0]*60+n[1]
 data=[]
 for num in sorted(sets,reverse=True):
     s=sets[num]; d=datetime.date.fromisoformat(s["date"])
-    cv=COVERS.get(num); jpg=cv and cv.rsplit(".",1)[0]+".jpg"
+    cv=COVERS.get(s.get("sid",num)); jpg=cv and cv.rsplit(".",1)[0]+".jpg"
     if cv and not os.path.exists(os.path.join(ROOT,jpg)):
         subprocess.run(["ffmpeg","-v","error","-i",os.path.join(ROOT,cv),"-q:v","2",os.path.join(ROOT,jpg)],check=True)
-    data.append({"cover":cv,"save":jpg,"num":num,"day":DAYS[d.weekday()],"date":d.strftime("%d.%m.%y"),
+    data.append({"cover":cv,"save":jpg,"num":num,"sid":s.get("sid",num),"day":DAYS[d.weekday()],"date":d.strftime("%d.%m.%y"),
       "sides":[{"side":"AB"[i] if len(s["parts"])>1 else "A","src":AUDIO_BASE+p["file"].replace(" ","%20").replace("(","%28").replace(")","%29"),
         "dur":round(p["dur"]),"tracks":[[secs(t),n] for t,n in p["tracks"]]} for i,p in enumerate(s["parts"])]})
 SITE="https://kingali.de/"
@@ -145,7 +157,7 @@ tpl=open(os.path.join(ROOT,"tools","mixtapes.template.html"),encoding="utf-8").r
 js=json.dumps(data,ensure_ascii=False).replace("</","<\\/")
 covers=[x["cover"] for x in data if x["cover"]]
 hero=(covers[0].replace(".webp","_band.webp") if covers else "img/kingali_fuchsbau.webp")
-out=tpl.replace("{{OGIMG}}",covers[0] if covers else "img/kingali_fuchsbau.webp").replace("{{HERO}}",hero).replace("{{HEROCLASS}}","is-blur" if covers else "").replace("{{NIGHTS}}",f"{len(sets)} NIGHT"+("S" if len(sets)!=1 else "")).replace("{{DATA}}",js).replace("{{COUNT}}",str(len(sets))).replace("{{SETSHTML}}",sets_html).replace("{{JSONLD}}",jsonld).replace("{{FX}}",fx_html()).replace("{{FXJS}}",json.dumps(fx_html())).replace("{{KINGALI}}",foot_links("KINGALI",KINGALI_LINKS)).replace("{{BOOKING}}",f'<nav class="foot-grp" aria-label="Booking"><b>BOOKING</b><a class="num" href="mailto:{BOOKING}">{BOOKING}</a></nav>' if BOOKING else "")
+out=tpl.replace("{{OGIMG}}",covers[0] if covers else "img/kingali_fuchsbau.webp").replace("{{HERO}}",hero).replace("{{HEROCLASS}}","is-blur" if covers else "").replace("{{NIGHTS}}",f"{len(sets)} NIGHT"+("S" if len(sets)!=1 else "")).replace("{{DATA}}",js).replace("{{ALIAS}}",json.dumps(ALIAS)).replace("{{COUNT}}",str(len(sets))).replace("{{SETSHTML}}",sets_html).replace("{{JSONLD}}",jsonld).replace("{{FX}}",fx_html()).replace("{{FXJS}}",json.dumps(fx_html())).replace("{{KINGALI}}",foot_links("KINGALI",KINGALI_LINKS)).replace("{{BOOKING}}",f'<nav class="foot-grp" aria-label="Booking"><b>BOOKING</b><a class="num" href="mailto:{BOOKING}">{BOOKING}</a></nav>' if BOOKING else "")
 open(os.path.join(ROOT,"index.html"),"w",encoding="utf-8").write(out)
 # Alte Adresse /mixtapes.html leitet auf die Startseite weiter (Anker #set-NN bleibt erhalten)
 open(os.path.join(ROOT,"mixtapes.html"),"w",encoding="utf-8").write('''<!DOCTYPE html>
