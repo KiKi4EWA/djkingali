@@ -131,6 +131,13 @@
     .share:hover { color:#fff; border-color:rgba(85,102,255,.7); }
     .share:active { transform:scale(.97); }
     .share svg { width:.85rem; height:.85rem; }
+    .tl-btn { display:inline-flex; align-items:center; gap:.45rem; margin-top:.35rem; padding:.45rem 0; min-height:2.2rem;
+      color:var(--dim); font-size:clamp(.58rem,1.5vw,.66rem); letter-spacing:.26em; transition:color .25s; }
+    .tl-btn:hover, .set.is-open .tl-btn { color:#e4e9ff; }
+    .tl-btn:focus-visible { outline:1px solid var(--accent); outline-offset:4px; border-radius:4px; }
+    .tl-btn .num { font-size:.72rem; letter-spacing:.02em; color:rgba(85,102,255,.85); }
+    .tl-btn svg { width:.7rem; height:.7rem; transition:transform .35s var(--ease); }
+    .set.is-open .tl-btn svg { transform:rotate(180deg); }
     .share.done { color:var(--accent); border-style:solid; border-color:var(--accent); }
     /* share sheet */
     .sheet { margin:auto; width:min(440px, calc(100% - 1.6rem)); padding:0; border:1px solid rgba(85,102,255,.3); border-radius:20px;
@@ -303,6 +310,7 @@ const SETS = {{DATA}};
 const $ = id => document.getElementById(id);
 const audio = $('audio'), deck = $('deck');
 const ICON = {
+  chev:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>',
   share:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2M5 5l3-3 3 3M3 8v5.5h10V8"/></svg>',
   play:'<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9.5-5.5z"/></svg>',
   pause:'<svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 2h3v12h-3zM9.5 2h3v12h-3z"/></svg>'
@@ -326,14 +334,15 @@ if (!$('sets').children.length) $('sets').innerHTML = SETS.map((s, si) => `
     <div class="set-row${s.cover ? ' has-cover' : ''}">
       ${s.cover ? `<div class="cover"><img src="${s.cover}" alt="Flyer ${s.day} ${s.date}"></div>` : `<div class="set-no">${s.num}</div>`}
       <div><h2 class="set-date">${s.day} ${s.date}</h2>
-        <span class="set-sub">NR ${s.num} · ${FX} · <span class="num">${len(s.sides.reduce((a,b)=>a+b.dur,0))}</span></span></div>
+        <span class="set-sub">NR ${s.num} · ${FX} · <span class="num">${len(s.sides.reduce((a,b)=>a+b.dur,0))}</span></span>${
+        s.sides.some(d => d.tracks.length) ? `<button class="tl-btn" data-tl aria-expanded="false" aria-controls="tl-${s.num}"><span>TRACKLIST</span><span class="num">${s.sides.reduce((a, d) => a + d.tracks.length, 0)}</span>${ICON.chev}</button>` : ''}</div>
       <div class="sides">${s.sides.map((d, di) => `
         <button class="side" data-s="${si}" data-d="${di}" aria-label="Set ${s.num} Side ${d.side} abspielen">
           <span class="side-ic">${ICON.play}</span><span class="side-l">SIDE ${d.side}</span><span class="num">${len(d.dur)}</span>
         </button>`).join('')}
         <button class="share" data-share="${s.num}" aria-label="Link zu diesem Set teilen">${ICON.share}<span>SHARE</span></button></div>
     </div>
-    <div class="tl-wrap"><div class="tl-inner">${
+    <div class="tl-wrap" id="tl-${s.num}" inert><div class="tl-inner">${
       s.sides.some(d => d.tracks.length)
         ? `<ol class="tl">${s.sides.map((d, di) => d.tracks.length ? (s.sides.length > 1 ? `<li class="tl-side">SIDE ${d.side}</li>` : '') +
             d.tracks.map((t, ti) => `<li data-d="${di}" data-t="${ti}"><button data-s="${si}" data-d="${di}" data-at="${t[0]}"><span class="t">${fmt(t[0])}</span><span>${esc(t[1])}</span></button></li>`).join('') : `<li class="tl-side">SIDE ${d.side}</li><li class="tl-empty">Tracklist folgt.</li>`).join('')}</ol>`
@@ -341,9 +350,18 @@ if (!$('sets').children.length) $('sets').innerHTML = SETS.map((s, si) => `
     }</div></div>
   </section>`).join('');
 
+function setOpen(el, open) {
+  el.classList.toggle('is-open', open);
+  const w = el.querySelector('.tl-wrap'); if (w) w.inert = !open;
+  const b = el.querySelector('.tl-btn'); if (b) b.setAttribute('aria-expanded', open);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-tl]'); if (!b) return;
+  const el = b.closest('.set'); setOpen(el, !el.classList.contains('is-open'));
+});
 const ALIAS = {{ALIAS}};
 if (/^#set-\d\d$/.test(location.hash) && ALIAS[location.hash.slice(5)]) history.replaceState(null, '', '#set-' + ALIAS[location.hash.slice(5)]);
-if (location.hash) { const el = document.querySelector(location.hash); if (el) { el.classList.add('is-open'); requestAnimationFrame(() => el.scrollIntoView()); } }
+if (location.hash) { const el = document.querySelector(location.hash); if (el) { setOpen(el, true); requestAnimationFrame(() => el.scrollIntoView()); } }
 
 function trackIndex(side, t) {
   let i = -1; side.tracks.forEach((x, k) => { if (x[0] <= t + .5) i = k; }); return i;
@@ -363,7 +381,7 @@ function load(si, di, at) {
     $('infoSet').textContent = `NR ${s.num} · SIDE ${d.side}`;
     if (s.cover) $('deckArt').src = s.cover; else $('deckArt').removeAttribute('src');
     document.querySelectorAll('.set').forEach(el => el.classList.toggle('is-active', +el.dataset.i === si));
-    document.querySelectorAll('.set').forEach(el => { if (+el.dataset.i === si) el.classList.add('is-open'); });
+    document.querySelectorAll('.set').forEach(el => { if (+el.dataset.i === si) setOpen(el, true); });
     deck.classList.add('is-on');
     if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({
       title:`Fuchsbau ${s.date} · Side ${d.side}`, artist:'DJ KINGALI', album:'Mixtapes Fuchsbau',

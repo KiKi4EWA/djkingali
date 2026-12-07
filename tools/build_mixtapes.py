@@ -89,6 +89,7 @@ for num in sorted(sets,reverse=True):
         "dur":round(p["dur"]),"tracks":[[secs(t),n] for t,n in p["tracks"]]} for i,p in enumerate(s["parts"])]})
 SITE="https://kingali.de/"
 ICON_PLAY='<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9.5-5.5z"/></svg>'
+ICON_CHEV='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>'
 ICON_SHARE='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2M5 5l3-3 3 3M3 8v5.5h10V8"/></svg>'
 def ln(x): return f"{x//3600}:{x%3600//60:02d} h" if x>=3600 else f"{round(x/60)} min"
 def fm(x):
@@ -108,11 +109,13 @@ def set_html(si,s):
             else: li+=f'<li class="tl-side">SIDE {d["side"]}</li><li class="tl-empty">Tracklist folgt.</li>'
         tl=f'<ol class="tl">{li}</ol>'
     else: tl='<p class="tl-none">Für diese Nacht gibt es keine Tracklist.</p>'
+    ntr=sum(len(d["tracks"]) for d in s["sides"])
+    tlb=f'<button class="tl-btn" data-tl aria-expanded="false" aria-controls="tl-{s["num"]}"><span>TRACKLIST</span><span class="num">{ntr}</span>{ICON_CHEV}</button>' if ntr else ""
     cov=f'<div class="cover"><img src="{s["cover"]}" alt="Flyer {s["day"]} {s["date"]}"></div>' if s["cover"] else f'<div class="set-no">{s["num"]}</div>'
     return (f'<section class="set" id="set-{s["num"]}" data-i="{si}"><div class="set-row{" has-cover" if s["cover"] else ""}">{cov}'
-      f'<div><h2 class="set-date">{s["day"]} {s["date"]}</h2><span class="set-sub">NR {s["num"]} · {fx_html()} · <span class="num">{ln(tot)}</span></span></div>'
+      f'<div><h2 class="set-date">{s["day"]} {s["date"]}</h2><span class="set-sub">NR {s["num"]} · {fx_html()} · <span class="num">{ln(tot)}</span></span>{tlb}</div>'
       f'<div class="sides">{sides}<button class="share" data-share="{s["num"]}" aria-label="Link zu diesem Set teilen">{ICON_SHARE}<span>SHARE</span></button></div></div>'
-      f'<div class="tl-wrap"><div class="tl-inner">{tl}</div></div></section>')
+      f'<div class="tl-wrap" id="tl-{s["num"]}" inert><div class="tl-inner">{tl}</div></div></section>')
 sets_html="".join(set_html(i,x) for i,x in enumerate(data))
 ARTIST={"@type":"Person","@id":SITE+"#kingali","name":"DJ KINGALI","url":SITE}
 PERSON=dict(ARTIST,jobTitle="DJ",homeLocation={"@type":"Place","name":"Berlin"},knowsAbout=["House","Minimal","Tech House","Techno","Dub Techno"],
