@@ -112,22 +112,17 @@
   {
     "id": "a18",
     "year": 2004,
-    "title": "Raw Skizz Vol. 1",
+    "title": "Raw Skizz (Fucked Up Shit Soundsystem)",
     "sides": [
       {
         "file": "2004-raw-skizz-vol-1.m4a",
-        "dur": 4613
-      }
-    ]
-  },
-  {
-    "id": "a19",
-    "year": 2004,
-    "title": "Raw Skizz Vol. 2",
-    "sides": [
+        "dur": 4613,
+        "side": "A"
+      },
       {
         "file": "2004-raw-skizz-vol-2.m4a",
-        "dur": 4554
+        "dur": 4554,
+        "side": "B"
       }
     ]
   },
