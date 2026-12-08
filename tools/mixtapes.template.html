@@ -256,6 +256,13 @@
     .set.is-arch .set-no.arch-y { font-size:clamp(1.3rem,3.6vw,2.2rem); -webkit-text-stroke:0; color:rgba(200,212,255,.45); letter-spacing:.02em; }
     .set.is-arch.is-active .set-no.arch-y { color:var(--accent); text-shadow:0 0 22px rgba(85,102,255,.5); }
     .arch-t { font-family:"Barlow",sans-serif; font-weight:500; font-size:clamp(1rem,2.6vw,1.35rem); line-height:1.2; color:#e4e9ff; }
+    .roll { margin:clamp(2.5rem,7vw,4rem) 0 0; }
+    .roll > summary { list-style:none; cursor:pointer; display:inline-block; font-size:.62rem; letter-spacing:.3em; color:rgba(200,212,255,.35); padding:.4rem 0; }
+    .roll > summary::-webkit-details-marker { display:none; }
+    .roll > summary::after { content:" +"; font-family:"Barlow",sans-serif; }
+    .roll[open] > summary::after { content:" −"; }
+    .roll > summary:hover, .roll > summary:focus-visible { color:rgba(200,212,255,.75); }
+    .roll .arch-h { margin-top:clamp(2rem,6vw,3.5rem); }
   </style>
 </head>
 <body>
@@ -368,7 +375,7 @@ document.addEventListener('click', e => {
 });
 const ALIAS = {{ALIAS}};
 if (/^#set-\d\d$/.test(location.hash) && ALIAS[location.hash.slice(5)]) history.replaceState(null, '', '#set-' + ALIAS[location.hash.slice(5)]);
-if (location.hash) { const el = document.querySelector(location.hash); if (el) { setOpen(el, true); requestAnimationFrame(() => el.scrollIntoView()); } }
+if (location.hash) { const el = document.querySelector(location.hash); if (el) { const r = el.closest('details.roll'); if (r) r.open = true; if (el !== r) setOpen(el, true); requestAnimationFrame(() => el.scrollIntoView()); } }
 
 function trackIndex(side, t) {
   let i = -1; side.tracks.forEach((x, k) => { if (x[0] <= t + .5) i = k; }); return i;

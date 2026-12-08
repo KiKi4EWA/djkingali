@@ -141,9 +141,14 @@ def arch_html(si,s):
       f'<div><h3 class="arch-t">{e(s["title"])}</h3><span class="set-sub"><span class="num">{ln(tot)}</span></span></div>'
       f'<div class="sides">{sides}<button class="share" data-share="{s["num"]}" aria-label="Link zu diesem Tape teilen">{ICON_SHARE}<span>SHARE</span></button></div></div></section>')
 
-sets_html="".join(set_html(i,x) for i,x in enumerate(data))
+# Startansicht: nur der neueste Abend. Ältere Abende und die Tapes liegen eingeklappt hinter dem ARCHIV-Knopf (bleiben im HTML).
+sets_html="".join(set_html(i,x) for i,x in enumerate(data[:1]))
+old_html="".join(set_html(i,x) for i,x in enumerate(data) if i>0)
 arch_html_all="".join(arch_html(len(data)+i,x) for i,x in enumerate(arch))
-ARCH_BLOCK=(f'<h2 class="arch-h" id="archiv">ARCHIV</h2><div id="arch">{arch_html_all}</div>' if arch else "")
+ARCH_BLOCK=('<details class="roll" id="archiv"><summary>ARCHIV</summary>'
+  +(f'<div id="sets-old">{old_html}</div>' if old_html else "")
+  +(f'<h2 class="arch-h">TAPES</h2><div id="arch">{arch_html_all}</div>' if arch else "")
+  +'</details>') if (old_html or arch) else ""
 
 ARTIST={"@type":"Person","@id":SITE+"#kingali","name":"DJ KINGALI","url":SITE}
 PERSON=dict(ARTIST,jobTitle="DJ",homeLocation={"@type":"Place","name":"Berlin"},knowsAbout=["House","Minimal","Tech House","Techno","Dub Techno"],
