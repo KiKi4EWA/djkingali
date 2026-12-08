@@ -98,9 +98,12 @@ def fm(x):
 def iso(x): return f"PT{x//3600}H{x%3600//60}M{x%60}S"
 e=html.escape
 # Gleiche Markup wie das JS rendert, aber schon im HTML (für Suchmaschinen und KI-Crawler ohne JavaScript)
-def set_html(si,s):
-    tot=sum(d["dur"] for d in s["sides"]); multi=len(s["sides"])>1
-    sides="".join(f'<button class="side" data-s="{si}" data-d="{di}" aria-label="Set {s["num"]} Side {d["side"]} abspielen"><span class="side-ic">{ICON_PLAY}</span><span class="side-l">SIDE {d["side"]}</span><span class="num">{ln(d["dur"])}</span></button>' for di,d in enumerate(s["sides"]))
+def set_html(si,s,only=None,sid=None):
+    # only = Liste der Side-Indizes, die dieser Block zeigt (None = alle); sid = abweichende id
+    show=[di for di in range(len(s["sides"])) if only is None or di in only]
+    tot=sum(s["sides"][di]["dur"] for di in show); multi=len(s["sides"])>1
+    sides="".join(f'<button class="side" data-s="{si}" data-d="{di}" aria-label="Set {s["num"]} Side {s["sides"][di]["side"]} abspielen"><span class="side-ic">{ICON_PLAY}</span><span class="side-l">SIDE {s["sides"][di]["side"]}</span><span class="num">{ln(s["sides"][di]["dur"])}</span></button>' for di in show)
+    if only is not None: s=dict(s,sides=[x if di in show else dict(x,tracks=[]) for di,x in enumerate(s["sides"])])
     if any(d["tracks"] for d in s["sides"]):
         li=""
         for di,d in enumerate(s["sides"]):
@@ -110,12 +113,12 @@ def set_html(si,s):
         tl=f'<ol class="tl">{li}</ol>'
     else: tl='<p class="tl-none">Für diese Nacht gibt es keine Tracklist.</p>'
     ntr=sum(len(d["tracks"]) for d in s["sides"])
-    tlb=f'<button class="tl-btn" data-tl aria-expanded="false" aria-controls="tl-{s["num"]}"><span>TRACKLIST</span><span class="num">{ntr}</span>{ICON_CHEV}</button>' if ntr else ""
+    tlb=f'<button class="tl-btn" data-tl aria-expanded="false" aria-controls="tl-{(sid or "set-"+s["num"])[4:]}"><span>TRACKLIST</span><span class="num">{ntr}</span>{ICON_CHEV}</button>' if ntr else ""
     cov=f'<div class="cover"><img src="{s["cover"]}" alt="Flyer {s["day"]} {s["date"]}"></div>' if s["cover"] else f'<div class="set-no">{s["num"]}</div>'
-    return (f'<section class="set" id="set-{s["num"]}" data-i="{si}"><div class="set-row{" has-cover" if s["cover"] else ""}">{cov}'
+    return (f'<section class="set" id="{sid or "set-"+s["num"]}" data-i="{si}"><div class="set-row{" has-cover" if s["cover"] else ""}">{cov}'
       f'<div><h2 class="set-date">{s["day"]} {s["date"]}</h2><span class="set-sub">NR {s["num"]} · {fx_html()} · <span class="num">{ln(tot)}</span></span>{tlb}</div>'
       f'<div class="sides">{sides}<button class="share" data-share="{s["num"]}" aria-label="Link zu diesem Set teilen">{ICON_SHARE}<span>SHARE</span></button></div></div>'
-      f'<div class="tl-wrap" id="tl-{s["num"]}" inert><div class="tl-inner">{tl}</div></div></section>')
+      f'<div class="tl-wrap" id="tl-{(sid or "set-"+s["num"])[4:]}" inert><div class="tl-inner">{tl}</div></div></section>')
 # ARCHIV: ältere Tapes. Upload: npx wrangler r2 object put "kingali-mixtapes/_upload/<datei>" --file <datei> --content-type audio/mpeg (bei .m4a: audio/mp4) --remote
 # (SoundCloud-Ära) aus tools/archiv.json, Audio in R2 unter _upload/<datei>
 # Nur Einträge, bei denen jede Side eine Datei hat. ARCHIV_DIR = lokaler Ordner mit den Dateien (für die Längen).
@@ -142,8 +145,15 @@ def arch_html(si,s):
       f'<div class="sides">{sides}<button class="share" data-share="{s["num"]}" aria-label="Link zu diesem Tape teilen">{ICON_SHARE}<span>SHARE</span></button></div></div></section>')
 
 # Startansicht: nur der neueste Abend. Ältere Abende und die Tapes liegen eingeklappt hinter dem ARCHIV-Knopf (bleiben im HTML).
-sets_html="".join(set_html(i,x) for i,x in enumerate(data[:1]))
-old_html="".join(set_html(i,x) for i,x in enumerate(data) if i>0)
+# TOP: Datum -> Side-Indizes oben (None = alle). Alles andere (und nicht gezeigte Sides) liegt im ARCHIV.
+TOP={"04.12.26":None,"16.08.26":None,"31.07.26":None,"30.05.26":[0]}
+sets_html=""; old_html=""
+for i,x in enumerate(data):
+    t=TOP.get(x["date"],"-")
+    if t=="-": old_html+=set_html(i,x); continue
+    sets_html+=set_html(i,x,t)
+    rest=[di for di in range(len(x["sides"])) if t is not None and di not in t]
+    if rest: old_html+=set_html(i,x,rest,f'set-{x["num"]}-rest')
 arch_html_all="".join(arch_html(len(data)+i,x) for i,x in enumerate(arch))
 ARCH_BLOCK=('<details class="roll" id="archiv"><summary>ARCHIV</summary>'
   +(f'<div id="sets-old">{old_html}</div>' if old_html else "")
