@@ -264,6 +264,8 @@
     .roll > summary:hover, .roll > summary:focus-visible { color:rgba(200,212,255,.75); }
     .roll .arch-h { margin-top:clamp(2rem,6vw,3.5rem); }
   </style>
+  <link rel="stylesheet" href="prefs.css?v=1">
+  <script src="prefs.js?v=1"></script>
 </head>
 <body>
 
@@ -282,16 +284,16 @@
       <nav class="foot-grp" aria-label="KINGALI"><b>KINGALI</b><a href="https://www.instagram.com/mil_dolores_pequenos/" target="_blank" rel="noopener">INSTAGRAM</a><a href="https://soundcloud.com/daniel-matysiak" target="_blank" rel="noopener">SOUNDCLOUD</a><a href="https://4spur-records.de/" target="_blank" rel="noopener">4SPUR RECORDS</a></nav>
       <nav class="foot-grp" aria-label="Booking"><b>BOOKING</b><a class="num" href="mailto:hallo@danielmatysiak.de">hallo@danielmatysiak.de</a></nav>
     </div>
-    <div class="foot-bot"><span>DJ KINGALI · <span class="num">© 2026</span></span><nav aria-label="Rechtliches"><a href="impressum.html">IMPRESSUM</a><a href="datenschutz.html">DATENSCHUTZ</a></nav></div>
+    <div class="foot-bot"><span>DJ KINGALI · <span class="num">© 2026</span></span><nav data-i18n-aria="legal_nav" aria-label="Rechtliches"><a href="impressum.html" data-i18n="imprint">IMPRESSUM</a><a href="datenschutz.html" data-i18n="privacy">DATENSCHUTZ</a></nav></div>
   </footer>
 
   <div class="deck" id="deck" aria-label="Player">
     <div class="ctrl">
-      <button class="seek" id="back15" aria-label="15 Sekunden zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5A7.5 7.5 0 1 1 4.5 12"/><path d="M12 1.8 9 4.5 12 7.2"/><text x="12" y="15.2" text-anchor="middle" fill="currentColor" stroke="none" font-family="Barlow,sans-serif" font-weight="600" font-size="8">15</text></svg></button>
-      <button class="skip" id="prev" aria-label="Vorheriger Track"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg></button>
+      <button class="seek" id="back15" data-i18n-aria="back15" aria-label="15 Sekunden zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5A7.5 7.5 0 1 1 4.5 12"/><path d="M12 1.8 9 4.5 12 7.2"/><text x="12" y="15.2" text-anchor="middle" fill="currentColor" stroke="none" font-family="Barlow,sans-serif" font-weight="600" font-size="8">15</text></svg></button>
+      <button class="skip" id="prev" data-i18n-aria="prev" aria-label="Vorheriger Track"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg></button>
       <button class="play" id="play" aria-label="Play/Pause"></button>
-      <button class="skip" id="next" aria-label="Nächster Track"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg></button>
-      <button class="seek" id="fwd30" aria-label="30 Sekunden vor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5A7.5 7.5 0 1 0 19.5 12"/><path d="M12 1.8 15 4.5 12 7.2"/><text x="12" y="15.2" text-anchor="middle" fill="currentColor" stroke="none" font-family="Barlow,sans-serif" font-weight="600" font-size="8">30</text></svg></button>
+      <button class="skip" id="next" data-i18n-aria="next" aria-label="Nächster Track"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg></button>
+      <button class="seek" id="fwd30" data-i18n-aria="fwd30" aria-label="30 Sekunden vor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5A7.5 7.5 0 1 0 19.5 12"/><path d="M12 1.8 15 4.5 12 7.2"/><text x="12" y="15.2" text-anchor="middle" fill="currentColor" stroke="none" font-family="Barlow,sans-serif" font-weight="600" font-size="8">30</text></svg></button>
     </div>
     <img class="deck-art" id="deckArt" alt="">
     <div class="info">
@@ -300,20 +302,20 @@
       <div class="times num"><span id="cur">0:00</span><span id="tot">0:00</span></div>
     </div>
   </div>
-  <dialog class="sheet" id="sheet" aria-label="Set teilen">
+  <dialog class="sheet" id="sheet" data-i18n-aria="share_dialog" aria-label="Set teilen">
     <div class="sh-in">
-      <button class="sh-x" id="shClose" aria-label="Schliessen"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+      <button class="sh-x" id="shClose" data-i18n-aria="close" aria-label="Schliessen"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
       <p class="sh-label">SHARE</p>
       <div class="sh-card">
         <img id="shCover" alt="">
         <div><div class="sh-date" id="shDate"></div><div class="sh-sub"><span id="shSub"></span><span class="num" id="shLen"></span></div>
           <div class="sh-by">DJ KINGALI · LIVE</div></div>
       </div>
-      <div class="sh-link"><span class="num" id="shUrl"></span><button id="shCopy"><b>KOPIEREN</b></button></div>
+      <div class="sh-link"><span class="num" id="shUrl"></span><button id="shCopy"><b data-i18n="copy">KOPIEREN</b></button></div>
       <nav class="sh-nets">
         <a id="shMsg" hidden>MESSENGER <i>↗</i></a>
         <button id="shDrop" hidden>AIRDROP <i>↗</i></button>
-        <a id="shSave" download>SPEICHERN <i>↓</i></a>
+        <a id="shSave" download><span data-i18n="save">SPEICHERN</span> <i>↓</i></a>
       </nav>
     </div>
   </dialog>
@@ -381,6 +383,8 @@ function trackIndex(side, t) {
   let i = -1; side.tracks.forEach((x, k) => { if (x[0] <= t + .5) i = k; }); return i;
 }
 const key = side => 'kingali-pos:' + side.src;
+const noWord = () => PREFS.lang === 'en' ? 'NO' : 'NR';
+const deckLabel = (s, d) => s.kind ? (s.sides.length > 1 ? `${s.year} · SIDE ${d.side}` : `${PREFS.t('archive')} · ${s.year}`) : `${noWord()} ${s.num} · SIDE ${d.side}`;
 
 function load(si, di, at) {
   const s = SETS[si], d = s.sides[di];
@@ -392,13 +396,13 @@ function load(si, di, at) {
     audio.currentTime = at ?? (saved > 5 && saved < d.dur - 10 ? saved : 0);
     $('ticks').innerHTML = d.tracks.slice(1).map(t => `<span class="tick" style="left:${t[0]/d.dur*100}%"></span>`).join('');
     $('tot').textContent = fmt(d.dur);
-    $('infoSet').textContent = s.kind ? (s.sides.length > 1 ? `${s.year} · SIDE ${d.side}` : `ARCHIV · ${s.year}`) : `NR ${s.num} · SIDE ${d.side}`;
+    $('infoSet').textContent = deckLabel(s, d);
     if (s.cover) $('deckArt').src = s.cover; else $('deckArt').removeAttribute('src');
     document.querySelectorAll('.set').forEach(el => el.classList.toggle('is-active', +el.dataset.i === si));
     document.querySelectorAll('.set').forEach(el => { if (+el.dataset.i === si) setOpen(el, true); });
     deck.classList.add('is-on');
     if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({
-      title: s.kind ? (s.sides.length > 1 ? `${s.title} · Side ${d.side}` : s.title) : `Fuchsbau ${s.date} · Side ${d.side}`, artist:'DJ KINGALI', album: s.kind ? 'Archiv' : 'Mixtapes Fuchsbau',
+      title: s.kind ? (s.sides.length > 1 ? `${s.title} · Side ${d.side}` : s.title) : `Fuchsbau ${s.date} · Side ${d.side}`, artist:'DJ KINGALI', album: s.kind ? PREFS.t('archive_name') : 'Mixtapes Fuchsbau',
       artwork:[{ src: s.cover || 'img/kingali_fuchsbau.webp', type:'image/webp' }] });
   } else if (at != null) audio.currentTime = at;
   audio.play();
@@ -499,10 +503,10 @@ document.addEventListener('click', e => {
   e.stopPropagation();
   const s = SETS.find(x => x.num === b.dataset.share);
   shareUrl = location.origin + '/#set-' + s.num;
-  shareText = s.kind ? `DJ KINGALI, ${s.title} (${s.year})` : `DJ KINGALI live im Fuchsbau, ${s.day} ${s.date}`;
+  shareText = s.kind ? `DJ KINGALI, ${s.title} (${s.year})` : PREFS.t('share_text')(`${s.day} ${s.date}`);
   $('shCover').src = s.cover || 'img/kingali_fuchsbau.webp';
   $('shDate').textContent = s.kind ? s.title : `${s.day} ${s.date}`;
-  $('shSub').textContent = s.kind ? `ARCHIV · ${s.year} · ` : `NR ${s.num} · FUCHSBAU · ` ;
+  $('shSub').textContent = s.kind ? `${PREFS.t('archive')} · ${s.year} · ` : `${noWord()} ${s.num} · FUCHSBAU · ` ;
   $('shLen').textContent = len(s.sides.reduce((a,b)=>a+b.dur,0));
   $('shUrl').textContent = shareUrl.replace(/^https?:\/\//, '');
   // Messenger nur auf Handys (öffnet die App), AirDrop über das System-Teilen (iPhone, iPad, Safari auf dem Mac)
@@ -513,7 +517,7 @@ document.addEventListener('click', e => {
   // Speichern: Flyer als JPG laden (z. B. für die Story)
   $('shSave').href = s.save || s.cover || 'img/kingali_fuchsbau.webp';
   $('shSave').download = s.kind ? `DJ KINGALI ${s.year}.jpg` : `DJ KINGALI Fuchsbau ${s.date}.jpg`;
-  $('shCopy').querySelector('b').textContent = 'KOPIEREN';
+  $('shCopy').querySelector('b').textContent = PREFS.t('copy');
   sheet.showModal();
 }, true);
 async function copyUrl() {
@@ -522,12 +526,32 @@ async function copyUrl() {
     const ta = Object.assign(document.createElement('textarea'), { value:shareUrl }); ta.style.cssText = 'position:fixed;opacity:0';
     sheet.append(ta); ta.select(); ok = document.execCommand('copy'); ta.remove();
   }
-  $('shCopy').querySelector('b').textContent = ok ? 'KOPIERT' : 'MARKIEREN';
+  $('shCopy').querySelector('b').textContent = PREFS.t(ok ? 'copied' : 'select');
   if (!ok) getSelection().selectAllChildren($('shUrl'));
 }
 $('shCopy').onclick = copyUrl;
-$('shDrop').onclick = () => navigator.share({ title: cur && SETS[cur.s].kind ? 'DJ KINGALI · Archiv' : 'DJ KINGALI · Fuchsbau', text:shareText, url:shareUrl }).catch(() => {});
+$('shDrop').onclick = () => navigator.share({ title: cur && SETS[cur.s].kind ? `DJ KINGALI · ${PREFS.t('archive_name')}` : 'DJ KINGALI · Fuchsbau', text:shareText, url:shareUrl }).catch(() => {});
 $('shClose').onclick = () => sheet.close();
+
+// Sprache: gerenderte Liste (auch ARCHIV) und laufender Player
+function relabel() {
+  const t = PREFS.t;
+  const text = (sel, v) => document.querySelectorAll(sel).forEach(el => el.textContent = v);
+  text('.tl-empty', t('tl_soon')); text('.tl-none', t('tl_none')); text('.roll > summary', t('archive'));
+  document.querySelectorAll('.set').forEach(el => {
+    const s = SETS[+el.dataset.i];
+    el.querySelectorAll('.side').forEach(b => b.setAttribute('aria-label', t('play_label')(s.kind ? s.title : `Set ${s.num}`, s.sides[+b.dataset.d].side)));
+    const sh = el.querySelector('.share'); if (sh) sh.setAttribute('aria-label', t(s.kind ? 'share_tape' : 'share_set'));
+    const sub = el.querySelector('.set-sub');
+    if (sub && !s.kind) sub.firstChild.textContent = `${noWord()} ${s.num} · `;
+  });
+  if (cur) {
+    const s = SETS[cur.s];
+    $('infoSet').textContent = deckLabel(s, s.sides[cur.d]);
+    if (s.kind && navigator.mediaSession?.metadata) navigator.mediaSession.metadata.album = t('archive_name');
+  }
+}
+document.addEventListener('langchange', relabel);
 sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
 </script>
 </body>
