@@ -116,7 +116,35 @@ def set_html(si,s):
       f'<div><h2 class="set-date">{s["day"]} {s["date"]}</h2><span class="set-sub">NR {s["num"]} · {fx_html()} · <span class="num">{ln(tot)}</span></span>{tlb}</div>'
       f'<div class="sides">{sides}<button class="share" data-share="{s["num"]}" aria-label="Link zu diesem Set teilen">{ICON_SHARE}<span>SHARE</span></button></div></div>'
       f'<div class="tl-wrap" id="tl-{s["num"]}" inert><div class="tl-inner">{tl}</div></div></section>')
+# ARCHIV: ältere Tapes. Upload: npx wrangler r2 object put "kingali-mixtapes/_upload/<datei>" --file <datei> --content-type audio/mpeg (bei .m4a: audio/mp4) --remote
+# (SoundCloud-Ära) aus tools/archiv.json, Audio in R2 unter _upload/<datei>
+# Nur Einträge, bei denen jede Side eine Datei hat. ARCHIV_DIR = lokaler Ordner mit den Dateien (für die Längen).
+ARCHIV_DIR=os.path.expanduser(os.environ.get("ARCHIV_DIR","~/Music/KingAli Archiv"))
+def enc(f): return f.replace(" ","%20").replace("(","%28").replace(")","%29").replace("'","%27").replace(",","%2C")
+arch=[]
+for a in json.load(open(os.path.join(ROOT,"tools","archiv.json"),encoding="utf-8")):
+    if a.get("hold") and not os.environ.get("ARCHIV_ALL"): continue  # "hold": true = vorerst nicht zeigen
+    if not all(s.get("file") for s in a["sides"]):
+        if not os.environ.get("ARCHIV_ALL"): continue  # ARCHIV_ALL=1: Layout-Vorschau mit allen Einträgen
+        a=dict(a,sides=[dict(s,file=s.get("file") or "fehlt.mp3") for s in a["sides"]])
+    sides=[]
+    for i,s in enumerate(a["sides"]):
+        lp=os.path.join(ARCHIV_DIR,s["file"])
+        sides.append({"side":"AB"[i] if len(a["sides"])>1 else "A","src":AUDIO_BASE+"_upload/"+enc(s["file"]),
+                      "dur":round(dur(lp)) if os.path.exists(lp) else s["dur"],"tracks":[]})
+    arch.append({"kind":"a","num":a["id"],"year":a["year"],"title":a["title"],"cover":a.get("cover"),"save":a.get("cover"),"day":"","date":str(a["year"]),"sides":sides})
+arch.sort(key=lambda x:-x["year"])  # neueste oben, Reihenfolge innerhalb eines Jahres wie in archiv.json
+def arch_html(si,s):
+    tot=sum(d["dur"] for d in s["sides"])
+    sides="".join(f'<button class="side" data-s="{si}" data-d="{di}" aria-label="{e(s["title"])} Side {d["side"]} abspielen"><span class="side-ic">{ICON_PLAY}</span><span class="side-l">{"SIDE "+d["side"] if len(s["sides"])>1 else "PLAY"}</span><span class="num">{ln(d["dur"])}</span></button>' for di,d in enumerate(s["sides"]))
+    return (f'<section class="set is-arch" id="set-{s["num"]}" data-i="{si}"><div class="set-row"><div class="set-no arch-y num">{s["year"]}</div>'
+      f'<div><h3 class="arch-t">{e(s["title"])}</h3><span class="set-sub"><span class="num">{ln(tot)}</span></span></div>'
+      f'<div class="sides">{sides}<button class="share" data-share="{s["num"]}" aria-label="Link zu diesem Tape teilen">{ICON_SHARE}<span>SHARE</span></button></div></div></section>')
+
 sets_html="".join(set_html(i,x) for i,x in enumerate(data))
+arch_html_all="".join(arch_html(len(data)+i,x) for i,x in enumerate(arch))
+ARCH_BLOCK=(f'<h2 class="arch-h" id="archiv">ARCHIV</h2><div id="arch">{arch_html_all}</div>' if arch else "")
+
 ARTIST={"@type":"Person","@id":SITE+"#kingali","name":"DJ KINGALI","url":SITE}
 PERSON=dict(ARTIST,jobTitle="DJ",homeLocation={"@type":"Place","name":"Berlin"},knowsAbout=["House","Minimal","Tech House","Techno","Dub Techno"],
   **({"email":BOOKING,"contactPoint":{"@type":"ContactPoint","contactType":"Booking","email":BOOKING}} if BOOKING else {}),
@@ -139,6 +167,10 @@ for x,s in zip(data,[sets[n] for n in sorted(sets,reverse=True)]):
       "audio":[{"@type":"AudioObject","name":f"Side {d['side']}","contentUrl":d["src"],"encodingFormat":"audio/mpeg","duration":iso(d["dur"])} for d in x["sides"]],
       "recordedAt":{"@type":"MusicEvent","name":"DJ KINGALI im Fuchsbau","startDate":s["date"],"performer":ARTIST,
         "location":{"@type":"Place","name":"Fuchsbau","address":{"@type":"PostalAddress","addressLocality":"Berlin","addressCountry":"DE"}}}})
+for x in arch:
+    graph.append({"@type":"MusicPlaylist","@id":SITE+"#set-"+x["num"],"url":SITE+"#set-"+x["num"],"name":x["title"],"dateCreated":str(x["year"]),"byArtist":ARTIST,
+      "duration":iso(sum(d["dur"] for d in x["sides"])),
+      "audio":[{"@type":"AudioObject","name":f"Side {d['side']}","contentUrl":d["src"],"encodingFormat":"audio/mp4" if d["src"].endswith(".m4a") else "audio/mpeg","duration":iso(d["dur"])} for d in x["sides"]]})
 jsonld=json.dumps({"@context":"https://schema.org","@graph":[{k:v for k,v in g.items() if v is not None} for g in graph]},ensure_ascii=False).replace("</","<\\/")
 # sitemap + llms.txt
 today=datetime.date.today().isoformat()
@@ -157,10 +189,10 @@ for x in data:
         L.append("")
 open(os.path.join(ROOT,"llms.txt"),"w",encoding="utf-8").write("\n".join(L))
 tpl=open(os.path.join(ROOT,"tools","mixtapes.template.html"),encoding="utf-8").read()
-js=json.dumps(data,ensure_ascii=False).replace("</","<\\/")
+js=json.dumps(data+arch,ensure_ascii=False).replace("</","<\\/")
 covers=[x["cover"] for x in data if x["cover"]]
 hero=(covers[0].replace(".webp","_band.webp") if covers else "img/kingali_fuchsbau.webp")
-out=tpl.replace("{{OGIMG}}",covers[0] if covers else "img/kingali_fuchsbau.webp").replace("{{HERO}}",hero).replace("{{HEROCLASS}}","is-blur" if covers else "").replace("{{NIGHTS}}",f"{len(sets)} NIGHT"+("S" if len(sets)!=1 else "")).replace("{{DATA}}",js).replace("{{ALIAS}}",json.dumps(ALIAS)).replace("{{COUNT}}",str(len(sets))).replace("{{SETSHTML}}",sets_html).replace("{{JSONLD}}",jsonld).replace("{{FX}}",fx_html()).replace("{{FXJS}}",json.dumps(fx_html())).replace("{{KINGALI}}",foot_links("KINGALI",KINGALI_LINKS)).replace("{{BOOKING}}",f'<nav class="foot-grp" aria-label="Booking"><b>BOOKING</b><a class="num" href="mailto:{BOOKING}">{BOOKING}</a></nav>' if BOOKING else "")
+out=tpl.replace("{{OGIMG}}",covers[0] if covers else "img/kingali_fuchsbau.webp").replace("{{HERO}}",hero).replace("{{HEROCLASS}}","is-blur" if covers else "").replace("{{NIGHTS}}",f"{len(sets)} NIGHT"+("S" if len(sets)!=1 else "")).replace("{{DATA}}",js).replace("{{ALIAS}}",json.dumps(ALIAS)).replace("{{COUNT}}",str(len(sets))).replace("{{SETSHTML}}",sets_html).replace("{{ARCHIV}}",ARCH_BLOCK).replace("{{JSONLD}}",jsonld).replace("{{FX}}",fx_html()).replace("{{FXJS}}",json.dumps(fx_html())).replace("{{KINGALI}}",foot_links("KINGALI",KINGALI_LINKS)).replace("{{BOOKING}}",f'<nav class="foot-grp" aria-label="Booking"><b>BOOKING</b><a class="num" href="mailto:{BOOKING}">{BOOKING}</a></nav>' if BOOKING else "")
 open(os.path.join(ROOT,"index.html"),"w",encoding="utf-8").write(out)
 # Alte Adresse /mixtapes.html leitet auf die Startseite weiter (Anker #set-NN bleibt erhalten)
 open(os.path.join(ROOT,"mixtapes.html"),"w",encoding="utf-8").write('''<!DOCTYPE html>
@@ -170,4 +202,4 @@ open(os.path.join(ROOT,"mixtapes.html"),"w",encoding="utf-8").write('''<!DOCTYPE
 <meta http-equiv="refresh" content="0; url=/"></head>
 <body><a href="/">kingali.de</a></body></html>
 ''')
-print(f"index.html: {len(sets)} Abende, {sum(len(s['parts']) for s in sets.values())} Dateien")
+print(f"index.html: {len(arch)} Archiv-Tapes, {len(sets)} Abende, {sum(len(s['parts']) for s in sets.values())} Dateien")

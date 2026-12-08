@@ -252,6 +252,10 @@
       .play { width:3rem; height:3rem; }
     }
     @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; animation:none !important; } }
+    .arch-h { margin:clamp(3rem,8vw,5rem) 0 .4rem; font-weight:400; font-size:clamp(1.6rem,5vw,2.8rem); letter-spacing:.08em; color:#e4e9ff; }
+    .set.is-arch .set-no.arch-y { font-size:clamp(1.3rem,3.6vw,2.2rem); -webkit-text-stroke:0; color:rgba(200,212,255,.45); letter-spacing:.02em; }
+    .set.is-arch.is-active .set-no.arch-y { color:var(--accent); text-shadow:0 0 22px rgba(85,102,255,.5); }
+    .arch-t { font-family:"Barlow",sans-serif; font-weight:500; font-size:clamp(1rem,2.6vw,1.35rem); line-height:1.2; color:#e4e9ff; }
   </style>
 </head>
 <body>
@@ -264,6 +268,7 @@
   <main>
     <div class="meta"><span>{{NIGHTS}} · RECORDED LIVE</span><span>HOUSE · MINIMAL · DUB TECHNO</span></div>
     <div id="sets">{{SETSHTML}}</div>
+    {{ARCHIV}}
   </main>
   <footer class="foot">
     <div class="foot-top">
@@ -331,7 +336,7 @@ document.addEventListener('click', e => {
 let cur = null; // {set, side}
 
 // render list
-if (!$('sets').children.length) $('sets').innerHTML = SETS.map((s, si) => `
+if (!$('sets').children.length) $('sets').innerHTML = SETS.filter(s => !s.kind).map((s, si) => `
   <section class="set" id="set-${s.num}" data-i="${si}">
     <div class="set-row${s.cover ? ' has-cover' : ''}">
       ${s.cover ? `<div class="cover"><img src="${s.cover}" alt="Flyer ${s.day} ${s.date}"></div>` : `<div class="set-no">${s.num}</div>`}
@@ -380,13 +385,13 @@ function load(si, di, at) {
     audio.currentTime = at ?? (saved > 5 && saved < d.dur - 10 ? saved : 0);
     $('ticks').innerHTML = d.tracks.slice(1).map(t => `<span class="tick" style="left:${t[0]/d.dur*100}%"></span>`).join('');
     $('tot').textContent = fmt(d.dur);
-    $('infoSet').textContent = `NR ${s.num} · SIDE ${d.side}`;
+    $('infoSet').textContent = s.kind ? `${s.year} · SIDE ${d.side}` : `NR ${s.num} · SIDE ${d.side}`;
     if (s.cover) $('deckArt').src = s.cover; else $('deckArt').removeAttribute('src');
     document.querySelectorAll('.set').forEach(el => el.classList.toggle('is-active', +el.dataset.i === si));
     document.querySelectorAll('.set').forEach(el => { if (+el.dataset.i === si) setOpen(el, true); });
     deck.classList.add('is-on');
     if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({
-      title:`Fuchsbau ${s.date} · Side ${d.side}`, artist:'DJ KINGALI', album:'Mixtapes Fuchsbau',
+      title: s.kind ? (s.sides.length > 1 ? `${s.title} · Side ${d.side}` : s.title) : `Fuchsbau ${s.date} · Side ${d.side}`, artist:'DJ KINGALI', album: s.kind ? 'Archiv' : 'Mixtapes Fuchsbau',
       artwork:[{ src: s.cover || 'img/kingali_fuchsbau.webp', type:'image/webp' }] });
   } else if (at != null) audio.currentTime = at;
   audio.play();
@@ -487,10 +492,10 @@ document.addEventListener('click', e => {
   e.stopPropagation();
   const s = SETS.find(x => x.num === b.dataset.share);
   shareUrl = location.origin + '/#set-' + s.num;
-  shareText = `DJ KINGALI live im Fuchsbau, ${s.day} ${s.date}`;
+  shareText = s.kind ? `DJ KINGALI, ${s.title} (${s.year})` : `DJ KINGALI live im Fuchsbau, ${s.day} ${s.date}`;
   $('shCover').src = s.cover || 'img/kingali_fuchsbau.webp';
-  $('shDate').textContent = `${s.day} ${s.date}`;
-  $('shSub').textContent = `NR ${s.num} · FUCHSBAU · ` ;
+  $('shDate').textContent = s.kind ? s.title : `${s.day} ${s.date}`;
+  $('shSub').textContent = s.kind ? `ARCHIV · ${s.year} · ` : `NR ${s.num} · FUCHSBAU · ` ;
   $('shLen').textContent = len(s.sides.reduce((a,b)=>a+b.dur,0));
   $('shUrl').textContent = shareUrl.replace(/^https?:\/\//, '');
   // Messenger nur auf Handys (öffnet die App), AirDrop über das System-Teilen (iPhone, iPad, Safari auf dem Mac)
@@ -500,7 +505,7 @@ document.addEventListener('click', e => {
   $('shDrop').hidden = !navigator.share;
   // Speichern: Flyer als JPG laden (z. B. für die Story)
   $('shSave').href = s.save || s.cover || 'img/kingali_fuchsbau.webp';
-  $('shSave').download = `DJ KINGALI Fuchsbau ${s.date}.jpg`;
+  $('shSave').download = s.kind ? `DJ KINGALI ${s.year}.jpg` : `DJ KINGALI Fuchsbau ${s.date}.jpg`;
   $('shCopy').querySelector('b').textContent = 'KOPIEREN';
   sheet.showModal();
 }, true);
