@@ -51,16 +51,17 @@
       color:var(--text); text-decoration:none; font-size:.62rem; letter-spacing:.28em; opacity:.6; transition:opacity .2s; }
     .back:hover { opacity:1; }
 
-    .hero { position:relative; height:min(64svh,620px); overflow:hidden; }
+    .hero { position:relative; z-index:5; height:min(64svh,620px); }
     @media (max-width:640px) { .hero { height:56svh; } .hero img { object-position:30% 12%; } }
-    .hero img { width:100%; height:100%; object-fit:cover; object-position:50% 18%; filter:saturate(1.1) brightness(.85); }
+    .hero img { position:relative; z-index:-2; display:block; width:100%; height:100%; object-fit:cover; object-position:50% 18%; filter:saturate(1.1) brightness(.85); }
     .hero.is-blur img { object-position:50% 50%; filter:saturate(1.15) brightness(.78); }
-    .hero::after { content:""; position:absolute; inset:0;
+    .hero::after { content:""; position:absolute; z-index:-1; inset:0;
       background:linear-gradient(to top, var(--bg) 2%, rgba(6,6,15,.55) 38%, rgba(6,6,15,.1) 70%, rgba(6,6,15,.45)); }
-    .hero h1 { position:absolute; z-index:2; left:clamp(1rem,4vw,2.5rem); bottom:clamp(1.2rem,4vw,2.4rem);
+    .hero h1 { position:absolute; left:clamp(1rem,4vw,2.5rem); bottom:clamp(1.2rem,4vw,2.4rem);
       font-weight:400; font-size:clamp(3.4rem,11vw,9.5rem); line-height:.86; letter-spacing:.03em;
-      color:rgba(195,175,255,.66); mix-blend-mode:screen; }
-    .hero h1 > span { display:block; font-size:.2em; letter-spacing:.32em; margin-top:.9em; color:var(--text); opacity:.7; mix-blend-mode:normal; }
+      color:rgba(195,175,255,.66); }
+    .hero .h1-t { font-weight:inherit; mix-blend-mode:screen; }
+    .hero h1 > span { display:block; font-size:.2em; letter-spacing:.32em; margin-top:.9em; color:rgba(200,212,255,.7); }
 
     main { max-width:980px; margin:0 auto; padding:0 clamp(1rem,4vw,2.5rem); }
     .foot { --gut:clamp(1rem,4vw,2.5rem); width:calc(100% - 2*var(--gut)); max-width:calc(980px - 2*var(--gut)); margin:3.4rem auto 0;
@@ -82,11 +83,12 @@
       .foot-top { grid-template-columns:1fr; gap:2rem; }
       .foot-grp { gap:.85rem; }
     }
-    .fx { position:relative; display:inline-block; cursor:pointer; outline:none; border-bottom:1px dotted rgba(200,212,255,.3); }
-    .fx::before { content:""; position:absolute; left:-.6rem; right:-.6rem; bottom:100%; height:.8rem; }
-    .fx-ico { position:absolute; z-index:20; left:50%; bottom:calc(100% + .55rem); display:flex; gap:.25rem; padding:.3rem;
-      background:rgba(12,12,28,.94); border:1px solid var(--line); border-radius:999px; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
-      opacity:0; visibility:hidden; pointer-events:none; transform:translate(-50%,4px);
+    .fx { position:relative; display:inline-block; cursor:pointer; outline:none; border-bottom:1px dotted rgba(200,212,255,.3); transition:color .2s var(--ease), border-color .2s var(--ease); }
+    .fx:hover, .fx:focus-within, .fx.open { color:#c3afff; border-bottom-color:#c3afff; }
+    .fx::before { content:""; position:absolute; left:-.6rem; right:-.6rem; top:100%; height:.8rem; }
+    .fx-ico { position:absolute; z-index:20; left:50%; top:calc(100% + .55rem); display:flex; gap:.25rem; padding:.3rem;
+      background:rgba(12,12,28,.98); border:1px solid var(--line); border-radius:999px; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+      opacity:0; visibility:hidden; pointer-events:none; transform:translate(-50%,-4px);
       transition:opacity .18s var(--ease), transform .18s var(--ease), visibility 0s .18s; }
     .fx:hover .fx-ico, .fx:focus-within .fx-ico, .fx.open .fx-ico { opacity:1; visibility:visible; pointer-events:auto; transform:translate(-50%,0);
       transition:opacity .18s var(--ease), transform .18s var(--ease), visibility 0s; }
@@ -256,7 +258,7 @@
 
   <header class="hero is-blur">
     <img src="img/cover_09_band.webp" alt="">
-    <h1>MIXTAPES<span>DJ KINGALI · <span class="fx" tabindex="0">FUCHSBAU<span class="fx-ico"><a href="https://fuchsbaukreuzberg.de/" target="_blank" rel="noopener" aria-label="Fuchsbau Website" title="Fuchsbau Website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></a><a href="https://www.instagram.com/fuchsbau_kreuzberg_berlin/" target="_blank" rel="noopener" aria-label="Fuchsbau Instagram" title="Fuchsbau Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg></a><a href="https://www.facebook.com/fuchsbaukreuzberg/" target="_blank" rel="noopener" aria-label="Fuchsbau Facebook" title="Fuchsbau Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.4 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4V10.4H7.7v3h2.6V21z"/></svg></a></span></span> BERLIN</span></h1>
+    <h1><b class="h1-t">MIXTAPES</b><span>DJ KINGALI · <span class="fx" tabindex="0">FUCHSBAU<span class="fx-ico"><a href="https://fuchsbaukreuzberg.de/" target="_blank" rel="noopener" aria-label="Fuchsbau Website" title="Fuchsbau Website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></a><a href="https://www.instagram.com/fuchsbau_kreuzberg_berlin/" target="_blank" rel="noopener" aria-label="Fuchsbau Instagram" title="Fuchsbau Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg></a><a href="https://www.facebook.com/fuchsbaukreuzberg/" target="_blank" rel="noopener" aria-label="Fuchsbau Facebook" title="Fuchsbau Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.4 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4V10.4H7.7v3h2.6V21z"/></svg></a></span></span> BERLIN</span></h1>
   </header>
 
   <main>
