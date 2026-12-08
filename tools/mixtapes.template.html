@@ -385,7 +385,7 @@ function load(si, di, at) {
     audio.currentTime = at ?? (saved > 5 && saved < d.dur - 10 ? saved : 0);
     $('ticks').innerHTML = d.tracks.slice(1).map(t => `<span class="tick" style="left:${t[0]/d.dur*100}%"></span>`).join('');
     $('tot').textContent = fmt(d.dur);
-    $('infoSet').textContent = s.kind ? `${s.year} · SIDE ${d.side}` : `NR ${s.num} · SIDE ${d.side}`;
+    $('infoSet').textContent = s.kind ? (s.sides.length > 1 ? `${s.year} · SIDE ${d.side}` : `ARCHIV · ${s.year}`) : `NR ${s.num} · SIDE ${d.side}`;
     if (s.cover) $('deckArt').src = s.cover; else $('deckArt').removeAttribute('src');
     document.querySelectorAll('.set').forEach(el => el.classList.toggle('is-active', +el.dataset.i === si));
     document.querySelectorAll('.set').forEach(el => { if (+el.dataset.i === si) setOpen(el, true); });
@@ -442,7 +442,7 @@ audio.addEventListener('timeupdate', () => {
   const ti = trackIndex(d, t);
   if (ti !== lastTi) {
     lastTi = ti;
-    $('infoTrack').textContent = ti >= 0 ? d.tracks[ti][1] : 'Fuchsbau · live';
+    $('infoTrack').textContent = ti >= 0 ? d.tracks[ti][1] : (SETS[cur.s].kind ? SETS[cur.s].title : 'Fuchsbau · live');
     document.querySelectorAll('.tl li.now').forEach(li => li.classList.remove('now'));
     const li = document.querySelector(`#set-${SETS[cur.s].num} li[data-d="${cur.d}"][data-t="${ti}"]`); li && li.classList.add('now');
   }
@@ -519,7 +519,7 @@ async function copyUrl() {
   if (!ok) getSelection().selectAllChildren($('shUrl'));
 }
 $('shCopy').onclick = copyUrl;
-$('shDrop').onclick = () => navigator.share({ title:'DJ KINGALI · Fuchsbau', text:shareText, url:shareUrl }).catch(() => {});
+$('shDrop').onclick = () => navigator.share({ title: cur && SETS[cur.s].kind ? 'DJ KINGALI · Archiv' : 'DJ KINGALI · Fuchsbau', text:shareText, url:shareUrl }).catch(() => {});
 $('shClose').onclick = () => sheet.close();
 sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
 </script>

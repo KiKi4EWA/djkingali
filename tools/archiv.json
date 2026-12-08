@@ -1,20 +1,171 @@
 [
- {"id": "a03", "year": 2015, "title": "KellerBeast - UM Latenite Tales", "sides": [{"file": "2015-um-latenite-tales.mp3", "dur": 3773}]},
- {"id": "a04", "year": 2014, "title": "Mixtape to my old Friend Bobby", "sides": [{"file": "2014-mixtape-to-my-old-friend-bobby.mp3", "dur": 3773}]},
- {"id": "a05", "year": 2013, "title": "DJ Kingali - You look different", "sides": [{"file": "2013-you-look-different.mp3", "dur": 7835}]},
- {"id": "a06", "year": 2013, "title": "In McDonalds (Mixtape for my lovesick and broke Neighbor)", "sides": [{"file": "2013-in-mcdonalds-side-a.mp3", "dur": 1567}]},
- {"id": "a07", "year": 2013, "title": "KellerBeast - Set 101", "sides": [{"file": "2013-set-101.mp3", "dur": 1368}]},
- {"id": "a08", "year": 2013, "title": "Mixtape to my new Friend Bobbi", "sides": [{"file": "2013-mixtape-to-my-new-friend-bobbi.mp3", "dur": 3363}]},
- {"id": "a09", "year": 2013, "title": "KellerBeast - Stick2myside (Chopped'n'Screwed Mix)", "sides": [{"file": "2013-stick2myside.mp3", "dur": 1552}]},
- {"id": "a10", "year": 2012, "title": "DJ Kingali - I just wish, that I can dance with someone soon", "sides": [{"file": "2012-i-just-wish.mp3", "dur": 3537}]},
- {"id": "a11", "year": 2011, "title": "Cristalship - Darkwater", "sides": [{"file": "", "dur": 1400}]},
- {"id": "a12", "year": 2009, "title": "Seduction of Silence", "sides": [{"file": "2009-seduction-of-silence.mp3", "dur": 3983}]},
- {"id": "a13", "year": 2009, "title": "DJ Kingali - Rub-a-Dub Sundays", "sides": [{"file": "2009-rub-a-dub-sundays.mp3", "dur": 2742}]},
- {"id": "a14", "year": 2008, "title": "Kingali - Subsonic Vol. 1", "sides": [{"file": "2008-kingali-subsonic-vol-1.mp3", "dur": 3783}]},
- {"id": "a17", "year": 2007, "title": "Badman and Robbin", "sides": [{"file": "2007-badman-and-robbin.m4a", "dur": 3881}]},
- {"id": "a18", "year": 2004, "title": "Raw Skizz Vol. 1", "sides": [{"file": "2004-raw-skizz-vol-1.m4a", "dur": 4613}]},
- {"id": "a19", "year": 2004, "title": "Raw Skizz Vol. 2", "sides": [{"file": "2004-raw-skizz-vol-2.m4a", "dur": 4554}]},
- {"id": "a15", "year": 2001, "title": "RaReFuNK", "sides": [{"file": "2001-rarefunk-side-a.mp3", "dur": 1869}, {"file": "2001-rarefunk-side-b.mp3", "dur": 1843}]},
- {"id": "a20", "year": 2001, "title": "Arp Odyssey Mixtape", "sides": [{"file": "2001-arp-odyssey-mixtape.m4a", "dur": 4522}]},
- {"id": "a16", "year": 1998, "title": "Kingali - Polska Mood", "sides": [{"file": "1998-kingali-polska-mood.m4a", "dur": 3430}]}
+  {
+    "id": "a03",
+    "year": 2015,
+    "title": "KellerBeast - UM Latenite Tales",
+    "sides": [
+      {
+        "file": "2015-um-latenite-tales.mp3",
+        "dur": 3773
+      }
+    ]
+  },
+  {
+    "id": "a04",
+    "year": 2014,
+    "title": "Mixtape to my old Friend Bobby",
+    "sides": [
+      {
+        "file": "2014-mixtape-to-my-old-friend-bobby.mp3",
+        "dur": 3773
+      }
+    ]
+  },
+  {
+    "id": "a05",
+    "year": 2013,
+    "title": "DJ Kingali - You look different",
+    "sides": [
+      {
+        "file": "2013-you-look-different.mp3",
+        "dur": 7835
+      }
+    ]
+  },
+  {
+    "id": "a06",
+    "year": 2013,
+    "title": "In McDonalds (Mixtape for my lovesick and broke Neighbor)",
+    "sides": [
+      {
+        "file": "2013-in-mcdonalds-side-a.mp3",
+        "dur": 1567
+      }
+    ]
+  },
+  {
+    "id": "a07",
+    "year": 2013,
+    "title": "KellerBeast - Set 101",
+    "sides": [
+      {
+        "file": "2013-set-101.mp3",
+        "dur": 1368
+      }
+    ]
+  },
+  {
+    "id": "a08",
+    "year": 2013,
+    "title": "Mixtape to my new Friend Bobbi",
+    "sides": [
+      {
+        "file": "2013-mixtape-to-my-new-friend-bobbi.mp3",
+        "dur": 3363
+      }
+    ]
+  },
+  {
+    "id": "a09",
+    "year": 2013,
+    "title": "KellerBeast - Stick2myside (Chopped'n'Screwed Mix)",
+    "sides": [
+      {
+        "file": "2013-stick2myside.mp3",
+        "dur": 1552
+      }
+    ]
+  },
+  {
+    "id": "a11",
+    "year": 2011,
+    "title": "Cristalship - Darkwater",
+    "sides": [
+      {
+        "file": "",
+        "dur": 1400
+      }
+    ]
+  },
+  {
+    "id": "a13",
+    "year": 2009,
+    "title": "DJ Kingali - Rub-a-Dub Sundays",
+    "sides": [
+      {
+        "file": "2009-rub-a-dub-sundays.mp3",
+        "dur": 2742
+      }
+    ]
+  },
+  {
+    "id": "a14",
+    "year": 2008,
+    "title": "Kingali - Subsonic Vol. 1",
+    "sides": [
+      {
+        "file": "2008-kingali-subsonic-vol-1.mp3",
+        "dur": 3783
+      }
+    ]
+  },
+  {
+    "id": "a18",
+    "year": 2004,
+    "title": "Raw Skizz Vol. 1",
+    "sides": [
+      {
+        "file": "2004-raw-skizz-vol-1.m4a",
+        "dur": 4613
+      }
+    ]
+  },
+  {
+    "id": "a19",
+    "year": 2004,
+    "title": "Raw Skizz Vol. 2",
+    "sides": [
+      {
+        "file": "2004-raw-skizz-vol-2.m4a",
+        "dur": 4554
+      }
+    ]
+  },
+  {
+    "id": "a15",
+    "year": 2001,
+    "title": "RaReFuNK",
+    "sides": [
+      {
+        "file": "2001-rarefunk-side-a.mp3",
+        "dur": 1869
+      },
+      {
+        "file": "2001-rarefunk-side-b.mp3",
+        "dur": 1843
+      }
+    ]
+  },
+  {
+    "id": "a20",
+    "year": 2001,
+    "title": "Arp Odyssey Mixtape",
+    "sides": [
+      {
+        "file": "2001-arp-odyssey-mixtape.m4a",
+        "dur": 4522
+      }
+    ]
+  },
+  {
+    "id": "a16",
+    "year": 1998,
+    "title": "Kingali - Polska Mood",
+    "sides": [
+      {
+        "file": "1998-kingali-polska-mood.m4a",
+        "dur": 3430
+      }
+    ]
+  }
 ]
