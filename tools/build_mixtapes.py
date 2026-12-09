@@ -9,15 +9,15 @@ TXT = os.path.join(REC, "KingAli Tracklisten")
 AUDIO_BASE = os.environ.get("AUDIO_BASE", "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/")  # R2-Bucket kingali-mixtapes; lokal: AUDIO_BASE=media/
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Nur diese Abende auf der Seite zeigen (Nummern). Leer = alle.
-PUBLISH = {"04","05","09"}  # Nur diese drei (Dateinummern); alle anderen Mixes bleiben dauerhaft ausgeblendet (Daniel, 09.12.)
-# Angezeigtes Datum je Dateinummer = Datum des Flyers (egal, ob sachlich korrekt; Daniel, 09.12.)
-DATE_OVERRIDE = {"04":"2026-05-30","05":"2026-09-11","09":"2026-10-17"}
+PUBLISH = {"01","04","05","09"}  # Nur diese vier (Dateinummern; 02 = 31.05. Side B bleibt aus); alle anderen Mixes bleiben dauerhaft ausgeblendet (Daniel, 09.12.)
+# Angezeigtes Datum je Dateinummer = Flyer-Datum (egal, ob sachlich korrekt; Daniel, 09.12.)
+DATE_OVERRIDE = {"04":"2026-09-11","05":"2026-10-17"}  # 09 (04.12.) und 01 (30.05.) bleiben
 # Dateien, die zum selben Abend gehören: {Dateinummer: Abend, an den sie als nächste Side angehängt wird}
 MERGE = {"02": "01"}  # 31.05. ist die Fortsetzung vom 30.05. (Side B)
 # Nummern auf der Seite lückenlos nach Datum vergeben (Dateinummern bleiben unverändert, alte Links #set-NN werden umgeleitet)
 RENUMBER = True
 # Cover pro Abend (Flyer), als WebP in img/ (Schlüssel = Dateinummer)
-COVERS = {"09": "img/cover_10.webp", "05": "img/cover_06.webp", "04": "img/cover_01.webp"}
+COVERS = {"09": "img/cover_09.webp", "05": "img/cover_10.webp", "04": "img/cover_06.webp", "01": "img/cover_01.webp"}
 # Kanäle vom Fuchsbau: erscheinen als Icons beim Hover/Tap auf „FUCHSBAU“: (Label, URL). Leer = nicht anzeigen.
 FUCHSBAU_LINKS = [("WEBSITE","https://fuchsbaukreuzberg.de/"),("INSTAGRAM","https://www.instagram.com/fuchsbau_kreuzberg_berlin/"),("FACEBOOK","https://www.facebook.com/fuchsbaukreuzberg/")]
 # Kanäle von DJ KINGALI im Footer: (Label, URL). Leer = nicht anzeigen.
