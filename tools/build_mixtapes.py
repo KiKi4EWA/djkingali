@@ -9,13 +9,15 @@ TXT = os.path.join(REC, "KingAli Tracklisten")
 AUDIO_BASE = os.environ.get("AUDIO_BASE", "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/")  # R2-Bucket kingali-mixtapes; lokal: AUDIO_BASE=media/
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Nur diese Abende auf der Seite zeigen (Nummern). Leer = alle.
-PUBLISH = set()  # alle Abende sichtbar (Daniels Wunsch 07.12.)
+PUBLISH = {"04","05","09"}  # Nur diese drei (Dateinummern); alle anderen Mixes bleiben dauerhaft ausgeblendet (Daniel, 09.12.)
+# Angezeigtes Datum je Dateinummer = Datum des Flyers (egal, ob sachlich korrekt; Daniel, 09.12.)
+DATE_OVERRIDE = {"04":"2026-05-30","05":"2026-09-11","09":"2026-10-17"}
 # Dateien, die zum selben Abend gehören: {Dateinummer: Abend, an den sie als nächste Side angehängt wird}
 MERGE = {"02": "01"}  # 31.05. ist die Fortsetzung vom 30.05. (Side B)
 # Nummern auf der Seite lückenlos nach Datum vergeben (Dateinummern bleiben unverändert, alte Links #set-NN werden umgeleitet)
 RENUMBER = True
 # Cover pro Abend (Flyer), als WebP in img/ (Schlüssel = Dateinummer)
-COVERS = {"09": "img/cover_09.webp"}
+COVERS = {"09": "img/cover_10.webp", "05": "img/cover_06.webp", "04": "img/cover_01.webp"}
 # Kanäle vom Fuchsbau: erscheinen als Icons beim Hover/Tap auf „FUCHSBAU“: (Label, URL). Leer = nicht anzeigen.
 FUCHSBAU_LINKS = [("WEBSITE","https://fuchsbaukreuzberg.de/"),("INSTAGRAM","https://www.instagram.com/fuchsbau_kreuzberg_berlin/"),("FACEBOOK","https://www.facebook.com/fuchsbaukreuzberg/")]
 # Kanäle von DJ KINGALI im Footer: (Label, URL). Leer = nicht anzeigen.
@@ -67,6 +69,8 @@ for f in sorted(os.listdir(MP3)):
             tracks.append((t,fix(name)))
     s["parts"].append({"file":f,"teil":teil,"dur":dur(path),"tracks":tracks})
 
+for k,v in DATE_OVERRIDE.items():
+    if k in sets: sets[k]["date"]=v
 for a,b in MERGE.items():
     if a in sets and b in sets: sets[b]["parts"]+=sets.pop(a)["parts"]
     elif a in sets: sets.setdefault(b,dict(sets.pop(a),num=b))
