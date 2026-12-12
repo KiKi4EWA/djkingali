@@ -9,7 +9,7 @@ TXT = os.path.join(REC, "KingAli Tracklisten")
 AUDIO_BASE = os.environ.get("AUDIO_BASE", "https://pub-1809abae7250423bbaf1eb6f83d465cf.r2.dev/")  # R2-Bucket kingali-mixtapes; lokal: AUDIO_BASE=media/
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Nur diese Abende auf der Seite zeigen (Nummern). Leer = alle.
-PUBLISH = {"01","04","05","09"}  # Nur diese vier (Dateinummern; 02 = 31.05. Side B bleibt aus); alle anderen Mixes bleiben dauerhaft ausgeblendet (Daniel, 09.12.)
+PUBLISH = {"01","02","04","05","09","10"}  # Nur diese Dateinummern (02 = 31.05. Side B, liegt in den Daten, wird nicht gezeigt, siehe HIDE_REST); alle anderen Mixes bleiben ausgeblendet (Daniel, 09.12.)
 # Angezeigtes Datum je Dateinummer = Flyer-Datum (egal, ob sachlich korrekt; Daniel, 09.12.)
 DATE_OVERRIDE = {"04":"2026-09-11","05":"2026-10-17"}  # 09 (04.12.) und 01 (30.05.) bleiben
 # Dateien, die zum selben Abend gehören: {Dateinummer: Abend, an den sie als nächste Side angehängt wird}
@@ -42,6 +42,9 @@ DAYS = ["MON","TUE","WED","THU","FRI","SAT","SUN"]
 
 def dur(p):
     return float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",p]).strip())
+# Länge je MP3 merken: die alten Originale liegen nicht mehr lokal (nur noch in R2), sollen aber auf der Seite bleiben
+DUR_FILE = os.path.join(ROOT,"tools","durations.json")
+DURS = json.load(open(DUR_FILE,encoding="utf-8")) if os.path.exists(DUR_FILE) else {}
 def hms(s):
     s=int(round(s)); h,r=divmod(s,3600); m,_=divmod(r,60)
     return f"{h}:{m:02d} h" if h else f"{m} min"
@@ -50,7 +53,7 @@ def fix(t):
     except Exception: return t
 
 sets={}
-for f in sorted(os.listdir(MP3)):
+for f in sorted(set(os.listdir(MP3))|set(DURS)):
     m=re.match(r"(\d\d)([ab]?) (\d{4}-\d\d-\d\d) DJ KINGALI - Fuchsbau(?: \(Teil (\d)\))?\.mp3$",f)
     if not m: continue
     num,_,date,teil=m.groups()
@@ -67,7 +70,10 @@ for f in sorted(os.listdir(MP3)):
             if not line: continue
             t,_,name=line.partition(" ")
             tracks.append((t,fix(name)))
-    s["parts"].append({"file":f,"teil":teil,"dur":dur(path),"tracks":tracks})
+    if os.path.exists(path): DURS[f]=round(dur(path),3)
+    s["parts"].append({"file":f,"teil":teil,"dur":DURS[f],"tracks":tracks})
+
+json.dump(DURS,open(DUR_FILE,"w",encoding="utf-8"),ensure_ascii=False,indent=1,sort_keys=True)
 
 for k,v in DATE_OVERRIDE.items():
     if k in sets: sets[k]["date"]=v
@@ -79,6 +85,8 @@ if RENUMBER:
     new={old:f"{i+1:02d}" for i,old in enumerate(sorted(sets))}
     ALIAS={a:new.get(b,b) for a,b in ALIAS.items()}; ALIAS.update({o:n for o,n in new.items() if o!=n})
     sets={new[o]:dict(s,num=new[o],sid=o) for o,s in sets.items()}
+# Alte Nummern nur umleiten, wenn sie nicht selbst schon wieder vergeben sind (sonst landet der Share-Link beim falschen Abend)
+ALIAS={a:b for a,b in ALIAS.items() if a not in {s["num"] for s in sets.values()}}
 def secs(t):
     n=[int(x) for x in t.split(":")]
     return n[0]*3600+n[1]*60+n[2] if len(n)==3 else n[0]*60+n[1]
@@ -150,13 +158,14 @@ def arch_html(si,s):
 
 # Startansicht: nur der neueste Abend. Ältere Abende und die Tapes liegen eingeklappt hinter dem ARCHIV-Knopf (bleiben im HTML).
 # TOP: Datum -> Side-Indizes oben (None = alle). Alles andere (und nicht gezeigte Sides) liegt im ARCHIV.
-TOP={"04.12.26":None,"16.08.26":None,"31.07.26":None,"30.05.26":[0]}
+TOP={"11.12.26":None,"04.12.26":None,"17.10.26":None,"11.09.26":None,"30.05.26":[0]}
+HIDE_REST={"30.05.26"}  # nicht gezeigte Sides dieser Abende auch nicht ins ARCHIV
 sets_html=""; old_html=""
 for i,x in enumerate(data):
     t=TOP.get(x["date"],"-")
     if t=="-": old_html+=set_html(i,x); continue
     sets_html+=set_html(i,x,t)
-    rest=[di for di in range(len(x["sides"])) if t is not None and di not in t]
+    rest=[di for di in range(len(x["sides"])) if t is not None and di not in t and x["date"] not in HIDE_REST]
     if rest: old_html+=set_html(i,x,rest,f'set-{x["num"]}-rest')
 arch_html_all="".join(arch_html(len(data)+i,x) for i,x in enumerate(arch))
 ARCH_BLOCK=('<details class="roll" id="archiv"><summary>ARCHIV</summary>'
