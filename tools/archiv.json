@@ -114,17 +114,9 @@
     "year": 2004,
     "title": "Fucked Up Shit Soundsystem - Raw Skizz",
     "sides": [
-      {
-        "file": "2004-raw-skizz-vol-1.m4a",
-        "dur": 4613,
-        "side": "A"
-      },
-      {
-        "file": "2004-raw-skizz-vol-2.m4a",
-        "dur": 4554,
-        "side": "B"
-      }
-    ]
+   {"file": "2004-raw-skizz-vol-2-mixcd.m4a", "dur": 4554, "side": "A", "tracks": [0, 172, 416, 557, 898, 1039, 1657, 1946, 2224, 2647, 3016, 3361, 3529, 3701, 3874, 4085, 4351, 4517]},
+   {"file": "2004-raw-skizz-vol-1-mixcd.m4a", "dur": 4612, "side": "B", "tracks": [0, 395, 671, 903, 1136, 1272, 1513, 1727, 1898, 2057, 2277, 2556, 2719, 2919, 3087, 3207, 3460, 3627, 3802, 4076, 4259, 4413]}
+  ]
   },
   {
     "id": "a15",

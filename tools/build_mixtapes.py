@@ -146,15 +146,22 @@ for a in json.load(open(os.path.join(ROOT,"tools","archiv.json"),encoding="utf-8
     for i,s in enumerate(a["sides"]):
         lp=os.path.join(ARCHIV_DIR,s["file"])
         sides.append({"side":"AB"[i] if len(a["sides"])>1 else "A","src":AUDIO_BASE+"_upload/"+enc(s["file"]),
-                      "dur":round(dur(lp)) if os.path.exists(lp) else s["dur"],"tracks":[]})
+                      "dur":round(dur(lp)) if os.path.exists(lp) else s["dur"],
+                      # Mix-CD: "tracks" = Startzeiten in Sekunden, die Audiodatei läuft ohne Pausen durch
+                      "tracks":[[t,f"Track {n:02d}"] for n,t in enumerate(s.get("tracks",[]),1)]})
     arch.append({"kind":"a","num":a["id"],"year":a["year"],"title":a["title"],"cover":a.get("cover"),"save":a.get("cover"),"day":"","date":str(a["year"]),"sides":sides})
 arch.sort(key=lambda x:-x["year"])  # neueste oben, Reihenfolge innerhalb eines Jahres wie in archiv.json
 def arch_html(si,s):
     tot=sum(d["dur"] for d in s["sides"])
     sides="".join(f'<button class="side" data-s="{si}" data-d="{di}" aria-label="{e(s["title"])} Side {d["side"]} abspielen"><span class="side-ic">{ICON_PLAY}</span><span class="side-l">{"SIDE "+d["side"] if len(s["sides"])>1 else "PLAY"}</span><span class="num">{ln(d["dur"])}</span></button>' for di,d in enumerate(s["sides"]))
+    ntr=sum(len(d["tracks"]) for d in s["sides"]); tl=tlb=""
+    if ntr:
+        li="".join((f'<li class="tl-side">SIDE {d["side"]}</li>' if len(s["sides"])>1 else "")+"".join(f'<li data-d="{di}" data-t="{ti}"><button data-s="{si}" data-d="{di}" data-at="{t}"><span class="t">{fm(t)}</span><span>{e(n)}</span></button></li>' for ti,(t,n) in enumerate(d["tracks"])) for di,d in enumerate(s["sides"]))
+        tl=f'<div class="tl-wrap" id="tl-{s["num"]}" inert><div class="tl-inner"><ol class="tl">{li}</ol></div></div>'
+        tlb=f'<button class="tl-btn" data-tl aria-expanded="false" aria-controls="tl-{s["num"]}"><span>TRACKLIST</span><span class="num">{ntr}</span>{ICON_CHEV}</button>'
     return (f'<section class="set is-arch" id="set-{s["num"]}" data-i="{si}"><div class="set-row"><div class="set-no arch-y num">{s["year"]}</div>'
-      f'<div><h3 class="arch-t">{e(s["title"])}</h3><span class="set-sub"><span class="num">{ln(tot)}</span></span></div>'
-      f'<div class="sides">{sides}<button class="share" data-share="{s["num"]}" aria-label="Link zu diesem Tape teilen">{ICON_SHARE}<span>SHARE</span></button></div></div></section>')
+      f'<div><h3 class="arch-t">{e(s["title"])}</h3><span class="set-sub"><span class="num">{ln(tot)}</span></span>{tlb}</div>'
+      f'<div class="sides">{sides}<button class="share" data-share="{s["num"]}" aria-label="Link zu diesem Tape teilen">{ICON_SHARE}<span>SHARE</span></button></div></div>{tl}</section>')
 
 # Startansicht: nur der neueste Abend. Ältere Abende und die Tapes liegen eingeklappt hinter dem ARCHIV-Knopf (bleiben im HTML).
 # TOP: Datum -> Side-Indizes oben (None = alle). Alles andere (und nicht gezeigte Sides) liegt im ARCHIV.
