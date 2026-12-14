@@ -138,10 +138,7 @@
     "year": 2001,
     "title": "Arp Odyssey Mixtape",
     "sides": [
-      {
-        "file": "2001-arp-odyssey-mixtape.m4a",
-        "dur": 4522
-      }
+      {"file": "2001-arp-odyssey-mixtape-mixcd.m4a", "dur": 4522, "tracks": [0, 268, 601, 777, 1048, 1242, 1608, 1968, 2453, 2820, 3286, 3585, 3897, 4211]}
     ]
   },
   {
